@@ -109,8 +109,7 @@ describe("Sandbox Mode", () => {
 		const idA = "a";
 		const defA = {
 			kind: "lam" as const,
-			param: "x" as const,
-			body: { kind: "var" as const, index: 0, name: "x" as const },
+			body: { kind: "var" as const, index: 0 },
 		};
 		registerGadget(registry, idA, defA, "custom");
 
@@ -127,11 +126,10 @@ describe("Sandbox Mode", () => {
 	it("converts closed term to draft term and expands into selected hole", () => {
 		const term = {
 			kind: "lam" as const,
-			param: "x" as const,
 			body: {
 				kind: "app" as const,
 				fn: { kind: "gad" as const, id: "I" },
-				arg: { kind: "var" as const, index: 0, name: "x" as const },
+				arg: { kind: "var" as const, index: 0 },
 			},
 		};
 		const draft = termToDraft(term);

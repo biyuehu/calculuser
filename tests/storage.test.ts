@@ -100,8 +100,7 @@ describe("Storage Persistence Layer", () => {
 			name: "二元组",
 			term: {
 				kind: "lam",
-				param: "x",
-				body: { kind: "lam", param: "y", body: { kind: "var", index: 1, name: "x" } },
+				body: { kind: "lam", body: { kind: "var", index: 1 } },
 			},
 		});
 

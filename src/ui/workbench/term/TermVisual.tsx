@@ -1,11 +1,12 @@
 import type { JSX } from "solid-js";
 import { getGadgetMeta } from "../../../content";
-import type { Path, Term } from "../../../engine";
+import { type Path, type Term, varNameAtDepth } from "../../../engine";
 import { getVariableColor } from "../../../styles";
 
 interface TermVisualProps {
 	readonly term: Term;
 	readonly path: Path;
+	readonly depth: number;
 	readonly redexPaths: readonly Path[];
 	readonly onStepRedex?: (path: Path) => void;
 }
@@ -17,7 +18,7 @@ export function TermVisual(props: TermVisualProps): JSX.Element {
 				const node = props.term;
 				switch (node.kind) {
 					case "var": {
-						const color = getVariableColor(node.name);
+						const color = getVariableColor(varNameAtDepth(props.depth - 1 - node.index));
 						return <span class="signal-orb" style={{ background: color, "--orb-glow": color }} />;
 					}
 					case "atom":
@@ -34,7 +35,7 @@ export function TermVisual(props: TermVisualProps): JSX.Element {
 						);
 					}
 					case "lam": {
-						const color = getVariableColor(node.param);
+						const color = getVariableColor(varNameAtDepth(props.depth));
 						return (
 							<span class="machine-lam" style={{ "--socket-color": color }}>
 								<span class="machine-socket">
@@ -44,6 +45,7 @@ export function TermVisual(props: TermVisualProps): JSX.Element {
 									<TermVisual
 										term={node.body}
 										path={`${props.path}b`}
+										depth={props.depth + 1}
 										redexPaths={props.redexPaths}
 										onStepRedex={props.onStepRedex}
 									/>
@@ -72,6 +74,7 @@ export function TermVisual(props: TermVisualProps): JSX.Element {
 								<TermVisual
 									term={node.fn}
 									path={`${props.path}f`}
+									depth={props.depth}
 									redexPaths={props.redexPaths}
 									onStepRedex={props.onStepRedex}
 								/>
@@ -79,6 +82,7 @@ export function TermVisual(props: TermVisualProps): JSX.Element {
 								<TermVisual
 									term={node.arg}
 									path={`${props.path}a`}
+									depth={props.depth}
 									redexPaths={props.redexPaths}
 									onStepRedex={props.onStepRedex}
 								/>

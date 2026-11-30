@@ -1,6 +1,7 @@
 import type { Registry } from "../semantics/gadget";
 import { judgeNormalize } from "../semantics/judge";
 import { type DraftTerm, draftToInferTerm } from "../syntax/draft";
+import { varNameAtDepth } from "../syntax/names";
 import { type Term, app, atom } from "../syntax/term";
 import { type Ty, any, arrow, consistent, formatTy, hasAny, matchArrow, spine, tyEquals } from "./ty";
 
@@ -267,7 +268,7 @@ export class TypeBuildErr extends Error {
 }
 
 export function checkTypeBuild(term: Term, targetTy: Ty, registry?: Registry): void {
-	const checkParams = (t: Term): void => {
+	const checkParams = (t: Term, depth: number): void => {
 		switch (t.kind) {
 			case "var":
 			case "gad":
@@ -277,20 +278,22 @@ export function checkTypeBuild(term: Term, targetTy: Ty, registry?: Registry): v
 				break;
 			case "ann":
 				if (hasAny(t.ty)) throw new TypeBuildErr("类型注记不能包含动态类型 ?");
-				checkParams(t.term);
+				checkParams(t.term, depth);
 				break;
-			case "lam":
-				if (t.ty === void 0) throw new TypeBuildErr(`参数 ${t.param} 未指定类型，不能留空为 ?`);
-				if (hasAny(t.ty)) throw new TypeBuildErr(`参数 ${t.param} 的类型不能包含动态类型 ?`);
-				checkParams(t.body);
+			case "lam": {
+				const paramName = varNameAtDepth(depth);
+				if (t.ty === void 0) throw new TypeBuildErr(`参数 ${paramName} 未指定类型，不能留空为 ?`);
+				if (hasAny(t.ty)) throw new TypeBuildErr(`参数 ${paramName} 的类型不能包含动态类型 ?`);
+				checkParams(t.body, depth + 1);
 				break;
+			}
 			case "app":
-				checkParams(t.fn);
-				checkParams(t.arg);
+				checkParams(t.fn, depth);
+				checkParams(t.arg, depth);
 				break;
 		}
 	};
-	checkParams(term);
+	checkParams(term, 0);
 	check(term, targetTy, [], registry);
 	const inferred = inferTermType(term, registry);
 	if (hasAny(inferred)) throw new TypeBuildErr(`整体推导类型包含未确定的动态类型 ?（当前为 ${formatTy(inferred)}）`);

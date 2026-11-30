@@ -39,13 +39,13 @@ function isValidTerm(val: unknown): val is Term {
 	};
 	switch (r.kind) {
 		case "var":
-			return typeof (val as { readonly index?: unknown }).index === "number" && typeof r.name === "string";
+			return typeof (val as { readonly index?: unknown }).index === "number";
 		case "atom":
 			return typeof r.name === "string";
 		case "gad":
 			return typeof r.id === "string";
 		case "lam":
-			return typeof r.param === "string" && isValidTerm(r.body);
+			return isValidTerm(r.body);
 		case "app":
 			return isValidTerm(r.fn) && isValidTerm(r.arg);
 		default:

@@ -1,5 +1,5 @@
 import { type Ty, any } from "../types/ty";
-import type { VarName } from "./names";
+import { type VarName, varNameAtDepth } from "./names";
 import { type GadgetId, type Path, type Term, atom } from "./term";
 
 export type DraftTerm =
@@ -96,12 +96,11 @@ export function draftToTerm(draft: DraftTerm, env: readonly string[]): Term {
 		case "var": {
 			const foundPosition = env.lastIndexOf(draft.name);
 			if (foundPosition < 0) throw new Error(`Unbound variable: ${draft.name}`);
-			return { kind: "var", index: env.length - 1 - foundPosition, name: draft.name };
+			return { kind: "var", index: env.length - 1 - foundPosition };
 		}
 		case "lam":
 			return {
 				kind: "lam",
-				param: draft.param,
 				ty: draft.ty,
 				body: draftToTerm(draft.body, [...env, draft.param]),
 			};
@@ -120,14 +119,11 @@ export function draftToInferTerm(draft: DraftTerm, env: readonly string[]): Term
 			return { kind: "gad", id: draft.id };
 		case "var": {
 			const foundPosition = env.lastIndexOf(draft.name);
-			return foundPosition < 0
-				? { kind: "var", index: 0, name: draft.name }
-				: { kind: "var", index: env.length - 1 - foundPosition, name: draft.name };
+			return { kind: "var", index: foundPosition < 0 ? 0 : env.length - 1 - foundPosition };
 		}
 		case "lam":
 			return {
 				kind: "lam",
-				param: draft.param,
 				ty: draft.ty,
 				body: draftToInferTerm(draft.body, [...env, draft.param]),
 			};
@@ -141,18 +137,21 @@ export function draftToInferTerm(draft: DraftTerm, env: readonly string[]): Term
 }
 
 export function termToDraft(term: Term): DraftTerm {
-	switch (term.kind) {
-		case "atom":
-			return { kind: "atom", name: term.name };
-		case "gad":
-			return { kind: "gad", id: term.id };
-		case "var":
-			return { kind: "var", name: term.name };
-		case "lam":
-			return { kind: "lam", param: term.param, ty: term.ty, body: termToDraft(term.body) };
-		case "app":
-			return { kind: "app", fn: termToDraft(term.fn), arg: termToDraft(term.arg) };
-		case "ann":
-			return termToDraft(term.term);
-	}
+	const convert = (t: Term, depth: number): DraftTerm => {
+		switch (t.kind) {
+			case "atom":
+				return { kind: "atom", name: t.name };
+			case "gad":
+				return { kind: "gad", id: t.id };
+			case "var":
+				return { kind: "var", name: varNameAtDepth(depth - 1 - t.index) };
+			case "lam":
+				return { kind: "lam", param: varNameAtDepth(depth), ty: t.ty, body: convert(t.body, depth + 1) };
+			case "app":
+				return { kind: "app", fn: convert(t.fn, depth), arg: convert(t.arg, depth) };
+			case "ann":
+				return convert(t.term, depth);
+		}
+	};
+	return convert(term, 0);
 }

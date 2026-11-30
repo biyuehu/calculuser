@@ -28,3 +28,7 @@ export const PRINT_NAMES = [
 ] as const;
 
 export type VarName = (typeof PRINT_NAMES)[number];
+
+export function varNameAtDepth(depth: number): VarName {
+	return PRINT_NAMES[((depth % PRINT_NAMES.length) + PRINT_NAMES.length) % PRINT_NAMES.length];
+}

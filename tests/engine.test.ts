@@ -10,6 +10,7 @@ import {
 	judgeOrder,
 	parseLambda,
 	printTerm,
+	printXRayTerm,
 	redexes,
 	stepAt,
 	stepLeftmost,
@@ -19,7 +20,19 @@ import {
 describe("Calculuser core engine", () => {
 	it("parses and prints lambda expressions cleanly", () => {
 		expect(printTerm(parseLambda("λx.λy. x"))).toBe("λx.λy.x");
-		expect(printTerm(parseLambda("λf.λx. f (f x)"))).toBe("λf.λx.f (f x)");
+		expect(printTerm(parseLambda("λf.λx. f (f x)"))).toBe("λx.λy.x (x y)");
+	});
+
+	it("renders S S K normal form with distinct depth-derived variable names", () => {
+		const registry = createRegistry(COMBINATORS.slice(0, BUILTIN_COUNT));
+		let current = parseLambda("@S @S @K");
+		for (let step = 0; step < 30; step += 1) {
+			const res = stepLeftmost(current, registry, "", "free");
+			if (res === null) break;
+			current = res.next;
+		}
+		expect(printTerm(current)).toBe("λx.λy.x y x");
+		expect(printXRayTerm(current, registry)).toBe("λx.λy.x y x");
 	});
 
 	it("evaluates S K K A -> A via play delta-reduction with copy events", () => {

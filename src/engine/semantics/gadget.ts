@@ -61,7 +61,7 @@ export function inlineCustomGadgets(term: Term, registry: Registry): Term {
 				return res;
 			}
 			case "lam":
-				return { kind: "lam", param: t.param, ty: t.ty, body: expand(t.body) };
+				return { kind: "lam", ty: t.ty, body: expand(t.body) };
 			case "ann":
 				return { kind: "ann", term: expand(t.term), ty: t.ty };
 			case "app":

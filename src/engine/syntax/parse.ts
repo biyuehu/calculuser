@@ -68,7 +68,7 @@ function parseAtomOrVar(state: ParseState, env: readonly string[]): Term | null 
 	if (/^[A-Z]/.test(identifier)) return atom(identifier);
 	const boundPosition = env.lastIndexOf(identifier);
 	if (boundPosition < 0) throw new Error(`Unbound variable: ${identifier}`);
-	return { kind: "var", index: env.length - 1 - boundPosition, name: identifier };
+	return { kind: "var", index: env.length - 1 - boundPosition };
 }
 
 function parseExpr(state: ParseState, env: readonly string[]): Term {
@@ -102,7 +102,7 @@ function parseExpr(state: ParseState, env: readonly string[]): Term {
 		skipWhitespace(state);
 		if (state.source[state.cursor] !== ".") throw new Error("Expected '.' after lambda parameter");
 		state.cursor += 1;
-		return { kind: "lam", param, ty: paramTy, body: parseExpr(state, [...env, param]) };
+		return { kind: "lam", ty: paramTy, body: parseExpr(state, [...env, param]) };
 	}
 	let current = parseAtomOrVar(state, env);
 	if (current === null) throw new Error(`Expected expression at position ${state.cursor}`);

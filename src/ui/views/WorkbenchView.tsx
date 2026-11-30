@@ -392,6 +392,7 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 								<TermVisual
 									term={term()}
 									path=""
+									depth={0}
 									redexPaths={session.activeRedexes()}
 									onStepRedex={session.stepRedexAt}
 								/>

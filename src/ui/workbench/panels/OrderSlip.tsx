@@ -91,13 +91,13 @@ export function OrderSlip(props: OrderSlipProps): JSX.Element {
 										<For each={testCase.args}>
 											{(argTerm) => (
 												<div class="mini-scale">
-													<TermVisual term={argTerm} path="" redexPaths={[]} />
+													<TermVisual term={argTerm} path="" depth={0} redexPaths={[]} />
 												</div>
 											)}
 										</For>
 										<span class="order-case-arrow">→</span>
 										<div class="mini-scale">
-											<TermVisual term={testCase.expect} path="" redexPaths={[]} />
+											<TermVisual term={testCase.expect} path="" depth={0} redexPaths={[]} />
 										</div>
 									</div>
 								)}
@@ -112,7 +112,7 @@ export function OrderSlip(props: OrderSlipProps): JSX.Element {
 							<div class="order-sample-row">
 								<span style={{ color: "var(--text-muted)", "flex-shrink": 0 }}>目标结果：</span>
 								<div class="mini-scale">
-									<TermVisual term={runOrder().targetTerm} path="" redexPaths={[]} />
+									<TermVisual term={runOrder().targetTerm} path="" depth={0} redexPaths={[]} />
 								</div>
 							</div>
 						</div>
@@ -185,7 +185,7 @@ export function OrderSlip(props: OrderSlipProps): JSX.Element {
 											<span style={{ "font-weight": "600", "flex-shrink": 0 }}>实际吐出：</span>
 											<div class="order-reject-actual-row">
 												<div class="mini-scale">
-													<TermVisual term={actualTerm()} path="" redexPaths={[]} />
+													<TermVisual term={actualTerm()} path="" depth={0} redexPaths={[]} />
 												</div>
 											</div>
 										</div>

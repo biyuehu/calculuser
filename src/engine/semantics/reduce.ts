@@ -117,7 +117,7 @@ export function stepLeftmost(term: Term, registry: Registry, path: Path, mode: R
 	if (term.kind === "lam") {
 		const bodyStep = stepLeftmost(term.body, registry, `${path}b`, mode);
 		return bodyStep !== null
-			? { next: { kind: "lam", param: term.param, ty: term.ty, body: bodyStep.next }, event: bodyStep.event }
+			? { next: { kind: "lam", ty: term.ty, body: bodyStep.next }, event: bodyStep.event }
 			: null;
 	}
 	if (term.kind === "ann") {
@@ -147,9 +147,7 @@ export function stepAt(
 	const segment = targetPath[currentPath.length];
 	if (term.kind === "lam" && segment === "b") {
 		const res = stepAt(term.body, targetPath, registry, `${currentPath}b`, mode);
-		return res !== null
-			? { next: { kind: "lam", param: term.param, ty: term.ty, body: res.next }, event: res.event }
-			: null;
+		return res !== null ? { next: { kind: "lam", ty: term.ty, body: res.next }, event: res.event } : null;
 	}
 	if (term.kind === "ann" && segment === "n") {
 		const res = stepAt(term.term, targetPath, registry, `${currentPath}n`, mode);

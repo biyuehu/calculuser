@@ -1,54 +1,44 @@
 import type { Registry } from "../semantics/gadget";
 import { formatTy } from "../types/ty";
+import { varNameAtDepth } from "./names";
 import type { Term } from "./term";
 
-export function printTerm(term: Term): string {
+function formatTerm(term: Term, registry: Registry | null, depth: number): string {
 	switch (term.kind) {
 		case "var":
-			return term.name;
+			return varNameAtDepth(depth - 1 - term.index);
 		case "atom":
 			return term.name;
-		case "gad":
-			return term.id;
+		case "gad": {
+			if (registry === null || term.id === "I" || term.id === "K" || term.id === "S") return term.id;
+			const entry = registry.get(term.id);
+			return entry !== void 0 ? `(${formatTerm(entry.def, registry, depth)})` : term.id;
+		}
 		case "ann":
-			return `(${printTerm(term.term)} : ${formatTy(term.ty)})`;
-		case "lam":
-			return term.ty !== void 0
-				? `λ(${term.param}: ${formatTy(term.ty)}).${printTerm(term.body)}`
-				: `λ${term.param}.${printTerm(term.body)}`;
+			return registry === null
+				? `(${formatTerm(term.term, null, depth)} : ${formatTy(term.ty)})`
+				: formatTerm(term.term, registry, depth);
+		case "lam": {
+			const param = varNameAtDepth(depth);
+			const bodyStr = formatTerm(term.body, registry, depth + 1);
+			return term.ty !== void 0 ? `λ(${param}: ${formatTy(term.ty)}).${bodyStr}` : `λ${param}.${bodyStr}`;
+		}
 		case "app": {
-			const fnStr = term.fn.kind === "lam" ? `(${printTerm(term.fn)})` : printTerm(term.fn);
+			const fnStr =
+				term.fn.kind === "lam" ? `(${formatTerm(term.fn, registry, depth)})` : formatTerm(term.fn, registry, depth);
 			const argStr =
-				term.arg.kind === "app" || term.arg.kind === "lam" ? `(${printTerm(term.arg)})` : printTerm(term.arg);
+				term.arg.kind === "app" || term.arg.kind === "lam"
+					? `(${formatTerm(term.arg, registry, depth)})`
+					: formatTerm(term.arg, registry, depth);
 			return `${fnStr} ${argStr}`;
 		}
 	}
 }
 
+export function printTerm(term: Term): string {
+	return formatTerm(term, null, 0);
+}
+
 export function printXRayTerm(term: Term, registry: Registry): string {
-	switch (term.kind) {
-		case "var":
-			return term.name;
-		case "atom":
-			return term.name;
-		case "gad": {
-			if (term.id === "I" || term.id === "K" || term.id === "S") return term.id;
-			const entry = registry.get(term.id);
-			return entry !== void 0 ? `(${printXRayTerm(entry.def, registry)})` : term.id;
-		}
-		case "ann":
-			return printXRayTerm(term.term, registry);
-		case "lam":
-			return term.ty !== void 0
-				? `λ(${term.param}: ${formatTy(term.ty)}).${printXRayTerm(term.body, registry)}`
-				: `λ${term.param}.${printXRayTerm(term.body, registry)}`;
-		case "app": {
-			const fnStr = term.fn.kind === "lam" ? `(${printXRayTerm(term.fn, registry)})` : printXRayTerm(term.fn, registry);
-			const argStr =
-				term.arg.kind === "app" || term.arg.kind === "lam"
-					? `(${printXRayTerm(term.arg, registry)})`
-					: printXRayTerm(term.arg, registry);
-			return `${fnStr} ${argStr}`;
-		}
-	}
+	return formatTerm(term, registry, 0);
 }

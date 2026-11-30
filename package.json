@@ -1,7 +1,7 @@
 {
 	"name": "calculuser",
 	"private": true,
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"license": "GPL-3.0",
 	"description": "基于 λ 演算与渐进类型理论的工坊建造与逻辑推演解谜游戏",
 	"author": "Arimura Romi <biyuehuya@gmail.com>",

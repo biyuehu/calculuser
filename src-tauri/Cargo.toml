@@ -1,6 +1,6 @@
 [package]
 name = "calculuser"
-version = "0.1.0"
+version = "0.1.1"
 description = "Calculuser - 基于 λ 演算与渐进类型理论的工坊建造与逻辑推演解谜游戏"
 authors = ["Arimura Romi <biyuehuya@gmail.com>"]
 homepage = "https://github.com/biyuehu/calculuser"

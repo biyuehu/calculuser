@@ -66,7 +66,6 @@ function termHasLam(term: Term): boolean {
 interface UseOrderDeliveryOptions {
 	readonly order: Accessor<OrderLevel>;
 	readonly registry: Registry;
-	readonly judgeMode: Accessor<boolean>;
 	readonly clearedStars: Accessor<ReadonlyMap<string, number>>;
 	readonly onRecordStars: (orderId: string, stars: number) => void;
 	readonly xRayMode: Accessor<boolean>;
@@ -113,25 +112,23 @@ export function useOrderDelivery(options: UseOrderDeliveryOptions): OrderDeliver
 
 	const shelfUnlockedIds = createMemo((): readonly GadgetId[] => {
 		const stars = options.clearedStars();
-		const isJudge = options.judgeMode();
 		const order = options.order();
 		if (order.mode === "sandbox") return COMBINATORS.map((tool) => tool.id);
 		if (order.mode !== "build") return [];
 		const forbiddenSet = new Set(order.forbidden);
 		return COMBINATORS.filter(
-			(tool) => !forbiddenSet.has(tool.id) && isToolAvailableForOrder(tool.id, order.id, stars, isJudge),
+			(tool) => !forbiddenSet.has(tool.id) && isToolAvailableForOrder(tool.id, order.id, stars),
 		).map((tool) => tool.id);
 	});
 
 	const shelfLockedCount = createMemo((): number => {
 		const stars = options.clearedStars();
-		const isJudge = options.judgeMode();
 		const order = options.order();
 		if (order.mode !== "build") return 0;
 		const currentIdx = LEVELS.findIndex((item) => item.id === order.id);
 		return COMBINATORS.slice(BUILTIN_COUNT).filter((tool) => {
 			const sourceIdx = LEVELS.findIndex((item) => getOrderUnlockedTools(item).includes(tool.id));
-			return sourceIdx >= 0 && sourceIdx < currentIdx && !isToolAvailableForOrder(tool.id, order.id, stars, isJudge);
+			return sourceIdx >= 0 && sourceIdx < currentIdx && !isToolAvailableForOrder(tool.id, order.id, stars);
 		}).length;
 	});
 

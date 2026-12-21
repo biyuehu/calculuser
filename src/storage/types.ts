@@ -10,7 +10,6 @@ export interface SettingsState {
 	readonly volume: number;
 	readonly bgmVolume: number;
 	readonly reducedMotion: boolean;
-	readonly judgeMode: boolean;
 	readonly autoSkipRead: boolean;
 	readonly xRayMode: boolean;
 	readonly compactCanvas: boolean;
@@ -45,7 +44,6 @@ export const DEFAULT_SETTINGS: SettingsState = {
 	volume: 1,
 	bgmVolume: 0.4,
 	reducedMotion: false,
-	judgeMode: false,
 	autoSkipRead: false,
 	xRayMode: false,
 	compactCanvas: false,

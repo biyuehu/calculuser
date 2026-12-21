@@ -102,11 +102,6 @@ export function MachineryPanel(props: MachineryPanelProps): JSX.Element {
 
 	const toggleMotion = (): void => props.onUpdateSettings((prev) => ({ ...prev, reducedMotion: !prev.reducedMotion }));
 
-	const toggleJudgeMode = (): void => {
-		props.onUpdateSettings((prev) => ({ ...prev, judgeMode: !prev.judgeMode }));
-		setTimeout(() => window.location.reload(), 100);
-	};
-
 	const toggleAutoSkipRead = (): void =>
 		props.onUpdateSettings((prev) => ({ ...prev, autoSkipRead: !prev.autoSkipRead }));
 
@@ -247,20 +242,6 @@ export function MachineryPanel(props: MachineryPanelProps): JSX.Element {
 								onClick={toggleAutoSkipRead}
 							>
 								{props.settings.autoSkipRead ? "已开启" : "未开启"}
-							</button>
-						</div>
-
-						<div class="control-row">
-							<div>
-								<div class="control-title">评委模式（全关卡解锁）</div>
-								<div class="control-desc">直接开放所有关卡与内容，便于评测</div>
-							</div>
-							<button
-								type="button"
-								class={`icon-btn ${props.settings.judgeMode ? "active" : ""}`}
-								onClick={toggleJudgeMode}
-							>
-								{props.settings.judgeMode ? "已激活" : "未开启"}
 							</button>
 						</div>
 

@@ -63,7 +63,7 @@ describe("Constructive Level Solvability", () => {
 			for (const gadgetId of collectGadgets(term)) {
 				expect(forbidden.includes(gadgetId), `${order.code} (${order.id}) uses forbidden ${gadgetId}`).toBe(false);
 				expect(
-					isToolAvailableForOrder(gadgetId, order.id, allCleared, false),
+					isToolAvailableForOrder(gadgetId, order.id, allCleared),
 					`${order.code} (${order.id}) uses unavailable tool ${gadgetId}`,
 				).toBe(true);
 			}

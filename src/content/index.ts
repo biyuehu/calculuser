@@ -1,5 +1,5 @@
 import { type GadgetId, type Term, parseLambda } from "../engine";
-import { loadAchievements, loadSettings, loadUnlockedMusic, saveAchievement, saveUnlockedMusic } from "../storage";
+import { loadAchievements, loadUnlockedMusic, saveAchievement, saveUnlockedMusic } from "../storage";
 import { ACHIEVEMENTS, type AchievementDefinition } from "./data/achievements";
 import { BUILTIN_COUNT, COMBINATORS } from "./data/combinators";
 import { LEVELS } from "./data/levels";
@@ -51,31 +51,26 @@ function getToolSource(toolId: string): string | null {
 	return LEVELS.find((item) => getOrderUnlockedTools(item).includes(toolId))?.id ?? null;
 }
 
-export function isOrderUnlocked(
-	orderIndex: number,
-	clearedStars: ReadonlyMap<string, number>,
-	judgeMode: boolean,
-): boolean {
-	return judgeMode || orderIndex === 0 || clearedStars.has(LEVELS[orderIndex - 1].id);
+export function isOrderUnlocked(orderIndex: number, clearedStars: ReadonlyMap<string, number>): boolean {
+	return orderIndex === 0 || clearedStars.has(LEVELS[orderIndex - 1].id);
 }
 
-export function isToolUnlocked(toolId: string, clearedStars: ReadonlyMap<string, number>, judgeMode: boolean): boolean {
+export function isToolUnlocked(toolId: string, clearedStars: ReadonlyMap<string, number>): boolean {
 	for (let i = 0; i < BUILTIN_COUNT; i += 1) if (COMBINATORS[i].id === toolId) return true;
 	const sourceOrderId = getToolSource(toolId);
-	return sourceOrderId !== null && (judgeMode || clearedStars.has(sourceOrderId));
+	return sourceOrderId !== null && clearedStars.has(sourceOrderId);
 }
 
 export function isToolAvailableForOrder(
 	toolId: string,
 	orderId: string,
 	clearedStars: ReadonlyMap<string, number>,
-	judgeMode: boolean,
 ): boolean {
 	for (let i = 0; i < BUILTIN_COUNT; i += 1) if (COMBINATORS[i].id === toolId) return true;
 	const sourceIdx = LEVELS.findIndex((item) => getOrderUnlockedTools(item).includes(toolId));
 	const currentIdx = LEVELS.findIndex((item) => item.id === orderId);
 	if (sourceIdx < 0 || currentIdx < 0 || sourceIdx >= currentIdx) return false;
-	return judgeMode || clearedStars.has(LEVELS[sourceIdx].id);
+	return clearedStars.has(LEVELS[sourceIdx].id);
 }
 
 export function getContinueOrderIndex(clearedStars: ReadonlyMap<string, number>): number {
@@ -168,7 +163,6 @@ export function subscribeAchievements(listener: AchievementListener): () => void
 }
 
 export function unlockAchievement(id: string): void {
-	if (loadSettings().judgeMode) return;
 	const definition = getAchievementDefinition(id);
 	if (definition === null) return;
 	if (!saveAchievement(id)) return;
@@ -200,7 +194,6 @@ export function getUnlockedMusicTracks(): readonly BgmTrackId[] {
 }
 
 export function unlockMusicTrack(id: BgmTrackId): void {
-	if (loadSettings().judgeMode) return;
 	if (!saveUnlockedMusic(id)) return;
 	const next = getUnlockedMusicTracks();
 	for (const listener of musicListeners) listener(next);

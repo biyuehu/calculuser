@@ -39,7 +39,6 @@ interface WorkbenchViewProps {
 	readonly active?: boolean;
 	readonly order: OrderLevel;
 	readonly registry: Registry;
-	readonly judgeMode: boolean;
 	readonly clearedStars: ReadonlyMap<string, number>;
 	readonly xRayMode: boolean;
 	readonly compactCanvas: boolean;
@@ -56,7 +55,6 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 	const session = useWorkbenchSession({
 		order: () => props.order,
 		registry: props.registry,
-		judgeMode: () => props.judgeMode,
 		clearedStars: () => props.clearedStars,
 		onRecordStars: props.onRecordStars,
 		xRayMode: () => props.xRayMode,

@@ -20,7 +20,6 @@ import { useTapePlayback } from "./useTapePlayback";
 interface WorkbenchSessionOptions {
 	readonly order: Accessor<OrderLevel>;
 	readonly registry: Registry;
-	readonly judgeMode: Accessor<boolean>;
 	readonly clearedStars: Accessor<ReadonlyMap<string, number>>;
 	readonly onRecordStars: (orderId: string, stars: number) => void;
 	readonly xRayMode: Accessor<boolean>;
@@ -75,7 +74,6 @@ export function useWorkbenchSession(options: WorkbenchSessionOptions): Workbench
 	const delivery = useOrderDelivery({
 		order: options.order,
 		registry: options.registry,
-		judgeMode: options.judgeMode,
 		clearedStars: options.clearedStars,
 		onRecordStars: options.onRecordStars,
 		xRayMode: options.xRayMode,

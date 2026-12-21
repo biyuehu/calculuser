@@ -29,7 +29,6 @@ interface WorkshopFolioProps {
 	readonly clearedStars: ReadonlyMap<string, number>;
 	readonly unlockedAchievements: Readonly<Record<string, number>>;
 	readonly unlockedMusic: readonly BgmTrackId[];
-	readonly judgeMode: boolean;
 	readonly reducedMotion: boolean;
 	readonly onSelectOrder: (index: number) => void;
 	readonly onSelectSandbox?: () => void;
@@ -84,7 +83,7 @@ export function WorkshopFolio(props: WorkshopFolioProps): JSX.Element {
 		],
 	});
 
-	const isUnlocked = (index: number): boolean => isOrderUnlocked(index, props.clearedStars, props.judgeMode);
+	const isUnlocked = (index: number): boolean => isOrderUnlocked(index, props.clearedStars);
 
 	const totalStars = (): number => Array.from(props.clearedStars.values()).reduce((sum, s) => sum + s, 0);
 
@@ -289,7 +288,7 @@ export function WorkshopFolio(props: WorkshopFolioProps): JSX.Element {
 								>
 									<For each={COMBINATORS.slice(BUILTIN_COUNT)}>
 										{(tool) => {
-											const isUnlockedPart = isToolUnlocked(tool.id, props.clearedStars, props.judgeMode);
+											const isUnlockedPart = isToolUnlocked(tool.id, props.clearedStars);
 											return (
 												<div
 													class={`compendium-cell ${!isUnlockedPart ? "locked-cell" : ""}`}
@@ -362,16 +361,15 @@ export function WorkshopFolio(props: WorkshopFolioProps): JSX.Element {
 										▦ 订单 {props.clearedStars.size} / {LEVELS.filter((level) => level.mode !== "sandbox").length}
 									</span>
 									<span class="folio-status-badge">
-										⚙ 零件{" "}
-										{COMBINATORS.filter((tool) => isToolUnlocked(tool.id, props.clearedStars, props.judgeMode)).length}{" "}
-										/ {COMBINATORS.length}
+										⚙ 零件 {COMBINATORS.filter((tool) => isToolUnlocked(tool.id, props.clearedStars)).length} /{" "}
+										{COMBINATORS.length}
 									</span>
 									<span class="folio-status-badge">
 										◈ 成就 {visibleAchievements.filter((item) => props.unlockedAchievements[item.id] !== void 0).length}{" "}
 										/ {visibleAchievements.length}
 									</span>
 									<span class="folio-status-badge">
-										♪ 音乐 {props.judgeMode ? BGM_TRACKS.length : props.unlockedMusic.length} / {BGM_TRACKS.length}
+										♪ 音乐 {props.unlockedMusic.length} / {BGM_TRACKS.length}
 									</span>
 								</div>
 							</div>
@@ -419,7 +417,7 @@ export function WorkshopFolio(props: WorkshopFolioProps): JSX.Element {
 							<div class="folio-status-bar">
 								<div class="folio-status-badges">
 									<span class="folio-status-badge">
-										♪ 曲目 {props.judgeMode ? BGM_TRACKS.length : props.unlockedMusic.length} / {BGM_TRACKS.length}
+										♪ 曲目 {props.unlockedMusic.length} / {BGM_TRACKS.length}
 									</span>
 								</div>
 							</div>
@@ -429,7 +427,7 @@ export function WorkshopFolio(props: WorkshopFolioProps): JSX.Element {
 								<div class="music-track-list">
 									<For each={BGM_TRACKS}>
 										{(track, index) => {
-											const unlocked = (): boolean => props.judgeMode || props.unlockedMusic.includes(track.id);
+											const unlocked = (): boolean => props.unlockedMusic.includes(track.id);
 											const isPlaying = (): boolean => previewingId() === track.id;
 											return (
 												<div class={`music-track-row ${!unlocked() ? "music-track-locked" : ""}`}>

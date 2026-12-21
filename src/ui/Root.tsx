@@ -61,19 +61,15 @@ function registerAllCombinators(registry: Registry): void {
 	}
 }
 
-function syncRegistryWithUnlocked(registry: Registry, stars: ReadonlyMap<string, number>, isJudge: boolean): void {
+function syncRegistryWithUnlocked(registry: Registry, stars: ReadonlyMap<string, number>): void {
 	for (const key of Array.from(registry.keys())) {
 		const item = registry.get(key);
-		if (
-			item !== void 0 &&
-			(item.origin === "level" || item.origin === "custom") &&
-			!isToolUnlocked(key, stars, isJudge)
-		)
+		if (item !== void 0 && (item.origin === "level" || item.origin === "custom") && !isToolUnlocked(key, stars))
 			registry.delete(key);
 	}
 	for (const order of LEVELS)
 		for (const toolId of getOrderUnlockedTools(order))
-			if (isToolUnlocked(toolId, stars, isJudge)) {
+			if (isToolUnlocked(toolId, stars)) {
 				const tool = getToolDefinition(toolId);
 				if (tool !== null && !registry.has(tool.id))
 					registerGadget(registry, tool.id, parseLambda(tool.defText), "level");
@@ -91,7 +87,7 @@ export function Root(): JSX.Element {
 	const registry: Registry = createRegistry(COMBINATORS.slice(0, BUILTIN_COUNT));
 	const initialStars = new Map(Object.entries(saved.stars));
 	if (initialSession.lastOrderId === "sandbox") registerAllCombinators(registry);
-	else syncRegistryWithUnlocked(registry, initialStars, initialSettings.judgeMode);
+	else syncRegistryWithUnlocked(registry, initialStars);
 
 	const initialIndex = (() => {
 		const savedIdx =
@@ -133,7 +129,7 @@ export function Root(): JSX.Element {
 
 	createEffect(() => {
 		if (isSandbox()) registerAllCombinators(registry);
-		else syncRegistryWithUnlocked(registry, clearedStars(), settings().judgeMode);
+		else syncRegistryWithUnlocked(registry, clearedStars());
 	});
 
 	const currentOrder = createMemo(() => (isSandbox() ? SANDBOX_ORDER : LEVELS[orderIndex()]));
@@ -141,7 +137,7 @@ export function Root(): JSX.Element {
 	const continueCode = createMemo((): string => (isSandbox() ? "∞" : getOrderCode(LEVELS[orderIndex()].id)));
 
 	const selectOrder = (index: number): void => {
-		syncRegistryWithUnlocked(registry, clearedStars(), settings().judgeMode);
+		syncRegistryWithUnlocked(registry, clearedStars());
 		setIsSandbox(false);
 		setOrderIndex(index);
 		saveSession({ lastOrderId: LEVELS[index].id, screen: "workbench" });
@@ -159,7 +155,7 @@ export function Root(): JSX.Element {
 		if (previousBest === void 0 || stars > previousBest) updatedStars.set(orderId, stars);
 		setClearedStars(updatedStars);
 		saveWorkshop(updatedStars);
-		syncRegistryWithUnlocked(registry, updatedStars, settings().judgeMode);
+		syncRegistryWithUnlocked(registry, updatedStars);
 	};
 
 	const resetWorkshopData = (): void => {
@@ -172,7 +168,7 @@ export function Root(): JSX.Element {
 		setUnlockedMusic([]);
 		setBgmVolume(loadSettings().bgmVolume);
 		setUnlockedMusic([]);
-		syncRegistryWithUnlocked(registry, new Map(), loadSettings().judgeMode);
+		syncRegistryWithUnlocked(registry, new Map());
 		setShowMachinery(false);
 		setOrderIndex(0);
 		setScreen("title");
@@ -334,7 +330,6 @@ export function Root(): JSX.Element {
 							active={screen() === "workbench"}
 							order={currentOrder()}
 							registry={registry}
-							judgeMode={settings().judgeMode}
 							clearedStars={clearedStars()}
 							xRayMode={settings().xRayMode}
 							compactCanvas={settings().compactCanvas}
@@ -424,7 +419,6 @@ export function Root(): JSX.Element {
 					clearedStars={clearedStars()}
 					unlockedAchievements={unlockedAchievements()}
 					unlockedMusic={unlockedMusic()}
-					judgeMode={settings().judgeMode}
 					reducedMotion={settings().reducedMotion}
 					onSelectOrder={(index) => {
 						const dir = index >= orderIndex() ? "forward" : "backward";
@@ -451,7 +445,7 @@ export function Root(): JSX.Element {
 						const updated = updater(settings());
 						setSettings(updated);
 						saveSettings(updated);
-						syncRegistryWithUnlocked(registry, clearedStars(), updated.judgeMode);
+						syncRegistryWithUnlocked(registry, clearedStars());
 					}}
 					onResetData={resetWorkshopData}
 					onClose={() => setShowMachinery(false)}

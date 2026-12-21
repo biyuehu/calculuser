@@ -10,6 +10,7 @@ import {
 	getDraftAtPath,
 	judgeNormalize,
 	judgeOrder,
+	parseDraft,
 	parseLambda,
 	printDraft,
 	printTerm,
@@ -133,6 +134,13 @@ describe("Calculuser core engine", () => {
 		};
 		const knownIds = new Set(["S", "K"]);
 		expect(printDraft(partial)).toBe("@S (λx.?)");
+		expect(parseDraft("@S (λx.?)", [])).toEqual(partial);
+		expect(parseDraft("?", [])).toEqual({ kind: "hole" });
+		expect(parseDraft("x ?", ["x"])).toEqual({
+			kind: "app",
+			fn: { kind: "var", name: "x" },
+			arg: { kind: "hole" },
+		});
 		expect(findDraftViolation(partial, knownIds, ["S", "K"], true)).toBeNull();
 		expect(findDraftViolation(partial, knownIds, ["S", "K"], false)).toContain("λ");
 		expect(findDraftViolation(partial, knownIds, ["K"], true)).toContain("当前委托不可使用零件 @S");

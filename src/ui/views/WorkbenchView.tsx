@@ -22,7 +22,14 @@ import {
 } from "../../engine";
 import { useUiPreferences } from "../../hooks/useUiPreferences";
 import { useWorkbenchSession } from "../../hooks/useWorkbenchSession";
-import { type CustomGadgetRecord, deleteCustomGadget, loadCustomGadgets, saveCustomGadget } from "../../storage";
+import {
+	type CustomGadgetRecord,
+	deleteCustomGadget,
+	loadCustomGadgets,
+	loadSeenDialogues,
+	markDialogueSeen,
+	saveCustomGadget,
+} from "../../storage";
 import { shortcutBinding, shortcutTitle, useKeyScope } from "../../utils/keybus";
 import { ExpressionModal } from "../overlays/ExpressionModal";
 import { SaveGadgetModal } from "../overlays/SaveGadgetModal";
@@ -34,6 +41,43 @@ import { TapeTimeline } from "../workbench/panels/TapeTimeline";
 import { DraftNode } from "../workbench/term/DraftNode";
 import { TermVisual } from "../workbench/term/TermVisual";
 import { TypeEditorModal } from "../workbench/term/TypeEditorModal";
+
+const BASICS_GUIDE_KEY = "__workbench_basics__";
+
+interface StepGuideHint {
+	readonly step: string;
+	readonly text: string;
+}
+
+function resolveStepGuide(
+	orderId: string,
+	draft: DraftTerm,
+	selectedPath: Path | null,
+	hasHoles: boolean,
+	delivered: boolean,
+	runSteps: number,
+): StepGuideHint | null {
+	if (delivered) return null;
+	if (orderId === "identity") {
+		if (draft.kind === "hole" && selectedPath === null) return { step: "1/3", text: "点击画布中央的 [?] 空槽选中它" };
+		if (draft.kind === "hole") return { step: "2/3", text: "点击左侧货架上的「直通管 I」（或按 I）填入空槽" };
+		if (!hasHoles) return { step: "3/3", text: "点击右下角交货台（或按 Enter）完成第一单" };
+	}
+	if (orderId === "run_identity" && runSteps === 0)
+		return { step: "1/1", text: "点击画布上发光的 [◀] 连接点，或按 Space 触发归约" };
+	if (orderId === "drop_first_ki") {
+		if (draft.kind === "hole")
+			return { step: "1/3", text: "先点击左侧「◀ 喂入」（或按 E），把空槽拆成「左 ◀ 右」两个槽位" };
+		if (hasHoles) return { step: "2/3", text: "左侧槽位填入「截留闸 K」，右侧槽位填入「直通管 I」" };
+		return { step: "3/3", text: "按 Space 试运转，确认无误后按 Enter 交付" };
+	}
+	if (orderId === "blueprint_identity") {
+		if (draft.kind === "hole") return { step: "1/3", text: "点击左侧「▢ 开槽」（或按 Q），创建一台 λ 抽象机" };
+		if (hasHoles) return { step: "2/3", text: "选中槽内 [?]，点击货架顶部冒出的同色信号珠（或按 0）填入" };
+		return { step: "3/3", text: "按 X 开启透视查看 λx.x，按 Enter 交付" };
+	}
+	return null;
+}
 
 interface WorkbenchViewProps {
 	readonly active?: boolean;
@@ -74,6 +118,23 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 	const [showSaveGadgetModal, setShowSaveGadgetModal] = createSignal<boolean>(false);
 	const [showExprModal, setShowExprModal] = createSignal<boolean>(false);
 	const [copiedDraft, setCopiedDraft] = createSignal<DraftTerm | null>(null);
+	const [showBasicsGuide, setShowBasicsGuide] = createSignal<boolean>(!loadSeenDialogues().has(BASICS_GUIDE_KEY));
+
+	const stepGuide = createMemo(() =>
+		resolveStepGuide(
+			props.order.id,
+			session.draft(),
+			session.selectedPath(),
+			session.hasHoles(),
+			session.deliveredStars() !== null,
+			session.runSteps(),
+		),
+	);
+
+	const dismissBasicsGuide = (): void => {
+		markDialogueSeen(BASICS_GUIDE_KEY);
+		setShowBasicsGuide(false);
+	};
 
 	const canEditDraft = (): boolean =>
 		(props.order.mode === "build" || props.order.mode === "typebuild" || props.order.mode === "sandbox") &&
@@ -533,6 +594,31 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 				</Show>
 
 				<Show when={session.draftNotice()}>{(notice) => <div class="workbench-toast-notice">{notice()}</div>}</Show>
+
+				<Show when={session.draftNotice() === null ? stepGuide() : null}>
+					{(guide) => (
+						<div class="step-guide-banner">
+							<span class="step-guide-tag">STEP {guide().step}</span>
+							<span>{guide().text}</span>
+						</div>
+					)}
+				</Show>
+
+				<Show when={showBasicsGuide() && session.playTerm() === null && session.deliveredStars() === null}>
+					<aside class="basics-guide-card" aria-label="基础操作速览">
+						<div class="basics-guide-header">
+							<span>基础操作速览</span>
+							<button type="button" class="basics-guide-close" onClick={dismissBasicsGuide}>
+								知道了
+							</button>
+						</div>
+						<ul class="basics-guide-list">
+							<li>1. 先点击画布 [?] 或模块选中，再点左侧零件填入。</li>
+							<li>2. [A ◀ B] 表示把右边的 B 喂给左边的 A；发光的 [◀] 点击即可归约。</li>
+							<li>3. 习惯直接写表达式可按 [/] 编辑 λ 文本（输入 \ 自动转 λ）。</li>
+						</ul>
+					</aside>
+				</Show>
 
 				<Show when={props.order.mode === "build" || props.order.mode === "typebuild" || props.order.mode === "sandbox"}>
 					<ShelfRail

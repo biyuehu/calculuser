@@ -155,3 +155,27 @@ export function termToDraft(term: Term): DraftTerm {
 	};
 	return convert(term, 0);
 }
+
+export function findDraftViolation(
+	draft: DraftTerm,
+	knownIds: ReadonlySet<string>,
+	allowedIds: readonly string[],
+	allowLam: boolean,
+): string | null {
+	switch (draft.kind) {
+		case "hole":
+		case "var":
+		case "atom":
+			return null;
+		case "gad":
+			if (!knownIds.has(draft.id)) return `未知零件 @${draft.id}`;
+			return allowedIds.includes(draft.id) ? null : `当前委托不可使用零件 @${draft.id}`;
+		case "lam":
+			return !allowLam ? "当前委托禁止自行开槽 (λ)" : findDraftViolation(draft.body, knownIds, allowedIds, allowLam);
+		case "app":
+			return (
+				findDraftViolation(draft.fn, knownIds, allowedIds, allowLam) ??
+				findDraftViolation(draft.arg, knownIds, allowedIds, allowLam)
+			);
+	}
+}

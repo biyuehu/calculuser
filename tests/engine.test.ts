@@ -5,15 +5,18 @@ import {
 	atom,
 	createRegistry,
 	findAllHoles,
+	findDraftViolation,
 	getDraftAtPath,
 	judgeNormalize,
 	judgeOrder,
 	parseLambda,
+	printDraft,
 	printTerm,
 	printXRayTerm,
 	redexes,
 	stepAt,
 	stepLeftmost,
+	termToDraft,
 	termsEqual,
 } from "../src/engine";
 
@@ -118,5 +121,21 @@ describe("Calculuser core engine", () => {
 		expect(getDraftAtPath(draft, "fb")).toEqual({ kind: "hole" });
 		expect(getDraftAtPath(draft, "f")?.kind).toBe("lam");
 		expect(getDraftAtPath(draft, "a")).toEqual({ kind: "hole" });
+	});
+
+	it("prints drafts with holes and gadgets and validates order constraints", () => {
+		const partial: DraftTerm = {
+			kind: "app",
+			fn: { kind: "gad", id: "S" },
+			arg: { kind: "lam", param: "x", body: { kind: "hole" } },
+		};
+		const knownIds = new Set(["S", "K"]);
+		expect(printDraft(partial)).toBe("@S (λx.?)");
+		expect(findDraftViolation(partial, knownIds, ["S", "K"], true)).toBeNull();
+		expect(findDraftViolation(partial, knownIds, ["S", "K"], false)).toContain("λ");
+		expect(findDraftViolation(partial, knownIds, ["K"], true)).toContain("当前委托不可使用零件 @S");
+		expect(findDraftViolation({ kind: "gad", id: "NOPE" }, knownIds, ["S", "K"], true)).toBe("未知零件 @NOPE");
+		const roundTrip = termToDraft(parseLambda(printDraft(termToDraft(parseLambda("@S @K @K")))));
+		expect(printDraft(roundTrip)).toBe("@S @K @K");
 	});
 });

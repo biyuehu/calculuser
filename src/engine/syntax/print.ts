@@ -1,5 +1,6 @@
 import type { Registry } from "../semantics/gadget";
 import { formatTy } from "../types/ty";
+import type { DraftTerm } from "./draft";
 import { varNameAtDepth } from "./names";
 import type { Term } from "./term";
 
@@ -41,4 +42,26 @@ export function printTerm(term: Term): string {
 
 export function printXRayTerm(term: Term, registry: Registry): string {
 	return formatTerm(term, registry, 0);
+}
+
+export function printDraft(draft: DraftTerm): string {
+	switch (draft.kind) {
+		case "hole":
+			return "?";
+		case "var":
+		case "atom":
+			return draft.name;
+		case "gad":
+			return `@${draft.id}`;
+		case "lam":
+			return draft.ty !== void 0
+				? `λ(${draft.param}: ${formatTy(draft.ty)}).${printDraft(draft.body)}`
+				: `λ${draft.param}.${printDraft(draft.body)}`;
+		case "app": {
+			const fnStr = draft.fn.kind === "lam" ? `(${printDraft(draft.fn)})` : printDraft(draft.fn);
+			const argStr =
+				draft.arg.kind === "app" || draft.arg.kind === "lam" ? `(${printDraft(draft.arg)})` : printDraft(draft.arg);
+			return `${fnStr} ${argStr}`;
+		}
+	}
 }

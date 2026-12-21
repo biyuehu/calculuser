@@ -1498,9 +1498,9 @@ export const LEVELS: readonly OrderLevel[] = [
 		atoms: ["A", "B"],
 		parSize: 24,
 		tests: [
+			{ args: [parseLambda("λf.λx. f (f x)"), atom("A"), atom("B")], expect: parseLambda("A B") },
 			{ args: [parseLambda("λf.λx. x"), atom("A"), atom("B")], expect: atom("B") },
 			{ args: [parseLambda("λf.λx. f x"), atom("A"), atom("B")], expect: parseLambda("A B") },
-			{ args: [parseLambda("λf.λx. f (f x)"), atom("A"), atom("B")], expect: parseLambda("A B") },
 			{ args: [parseLambda("λf.λx. f (f (f x))"), atom("A"), atom("B")], expect: parseLambda("A (A B)") },
 		],
 		note: "当直通管、序对、算术与不动点引擎在同一张工作台上齐鸣，λ-演算便完成了从零到图灵完备的闭环。",

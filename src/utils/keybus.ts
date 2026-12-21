@@ -41,8 +41,8 @@ export const SHORTCUT_GROUPS: readonly { readonly id: ShortcutGroupId; readonly 
 ];
 
 export const SHORTCUTS = {
-	fillLam: { key: "q", ctrl: false, alt: false, group: "assembly", label: "开槽（抽象机）", badge: "[Q]" },
-	fillApp: { key: "e", ctrl: false, alt: false, group: "assembly", label: "喂入（应用连接器）", badge: "[E]" },
+	fillLam: { key: "q", ctrl: false, alt: false, group: "assembly", label: "开槽", badge: "[Q]" },
+	fillApp: { key: "e", ctrl: false, alt: false, group: "assembly", label: "喂入", badge: "[E]" },
 	fillI: { key: "i", ctrl: false, alt: false },
 	fillS: { key: "s", ctrl: false, alt: false },
 	fillK: { key: "k", ctrl: false, alt: false },
@@ -57,7 +57,7 @@ export const SHORTCUTS = {
 		ctrl: true,
 		alt: false,
 		group: "assembly",
-		label: "复制选中模块 / 整式",
+		label: "复制选中项",
 		badge: "[Ctrl] + [C]",
 	},
 	pasteDraft: {
@@ -65,7 +65,7 @@ export const SHORTCUTS = {
 		ctrl: true,
 		alt: false,
 		group: "assembly",
-		label: "粘贴并填入 / 替换选中位置",
+		label: "粘贴并填入项",
 		badge: "[Ctrl] + [V]",
 	},
 	openExpression: { key: "/", group: "assembly", label: "打开 λ 表达式编辑", badge: "[/]" },
@@ -76,13 +76,13 @@ export const SHORTCUTS = {
 		badge: "[Del] / [Backspace] 或右键",
 	},
 	undo: { key: "z", group: "viewport", label: "撤销上一步操作", badge: "[Z] 或 [Ctrl] + [Z]" },
-	playStep: { key: " ", group: "playback", label: "单步开动 / 单步归约", badge: "[Space]" },
+	playStep: { key: " ", group: "playback", label: "单步开动 ", badge: "[Space]" },
 	fastForward: { key: " ", shift: true, group: "playback", label: "快进到底", badge: "[Shift] + [Space]" },
 	stepBack: { key: "ArrowLeft" },
 	stepForward: { key: "ArrowRight" },
 	tapeStep: { group: "playback", label: "纸带时间轴步退 / 步进", badge: "[←] [→]" },
 	resetBench: { key: "r", ctrl: false, alt: false, group: "playback", label: "重置残局纸带", badge: "[R]" },
-	deliverOrNext: { key: "Enter", group: "playback", label: "验货交付 / 通关下一关", badge: "[Enter]" },
+	deliverOrNext: { key: "Enter", group: "playback", label: "验货交付", badge: "[Enter]" },
 	modalSubmit: { key: "Enter", ctrl: true, inInput: true },
 	centerCanvas: { key: "f", ctrl: false, alt: false, group: "viewport", label: "集中画布", badge: "[F]" },
 	fullscreen: { group: "viewport", label: "切换全屏显示", badge: "[F11]" },
@@ -99,7 +99,7 @@ export const SHORTCUTS = {
 	dialogueAdvance: {
 		key: [" ", "Enter"],
 		group: "dialogue",
-		label: "推进对话 / 立即显现文本",
+		label: "推进对话",
 		badge: "[Space] / [Enter]",
 	},
 	dialogueChoice: { group: "dialogue", label: "选择对应数字分支选项", badge: "[1] ~ [9]" },

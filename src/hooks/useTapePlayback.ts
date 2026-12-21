@@ -169,7 +169,6 @@ export function useTapePlayback(options: UseTapePlaybackOptions): TapePlayback {
 
 	const stepForward = (): void => {
 		if (tapeIndex() < tape().length - 1) jumpToTapeIndex(tapeIndex() + 1);
-		else startOrStepPlay();
 	};
 
 	return {

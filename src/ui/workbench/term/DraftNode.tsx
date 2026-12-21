@@ -11,7 +11,6 @@ interface DraftNodeProps {
 	readonly onEditType?: (path: Path, currentTy: Ty) => void;
 	readonly onSelectHole: (path: Path) => void;
 	readonly onDismantle: (path: Path) => void;
-	readonly onCopyNode: (path: Path) => void;
 }
 
 export function DraftNode(props: DraftNodeProps): JSX.Element {
@@ -25,10 +24,6 @@ export function DraftNode(props: DraftNodeProps): JSX.Element {
 		if (event.button !== 0) return;
 		event.stopPropagation();
 		props.onSelectHole(props.path);
-		if (event.ctrlKey || event.metaKey) {
-			event.preventDefault();
-			props.onCopyNode(props.path);
-		}
 	};
 
 	const isSelected = (): boolean => props.path === props.selectedPath;
@@ -125,7 +120,6 @@ export function DraftNode(props: DraftNodeProps): JSX.Element {
 										selectedPath={props.selectedPath}
 										onSelectHole={props.onSelectHole}
 										onDismantle={props.onDismantle}
-										onCopyNode={props.onCopyNode}
 									/>
 								</span>
 							</span>
@@ -145,7 +139,6 @@ export function DraftNode(props: DraftNodeProps): JSX.Element {
 									selectedPath={props.selectedPath}
 									onSelectHole={props.onSelectHole}
 									onDismantle={props.onDismantle}
-									onCopyNode={props.onCopyNode}
 								/>
 								<span class="feed-connector">◀</span>
 								<DraftNode
@@ -156,7 +149,6 @@ export function DraftNode(props: DraftNodeProps): JSX.Element {
 									selectedPath={props.selectedPath}
 									onSelectHole={props.onSelectHole}
 									onDismantle={props.onDismantle}
-									onCopyNode={props.onCopyNode}
 								/>
 							</span>
 						);

@@ -135,12 +135,9 @@ export function useWorkbenchSession(options: WorkbenchSessionOptions): Workbench
 
 	const clearBench = (): void => {
 		const order = options.order();
-		if (order.mode === "run") {
-			tapePlay.resetTape(order.initialTerm);
-			delivery.resetDelivery();
-			return;
-		}
-		draftBench.clearBenchDraft();
+		if (order.mode !== "run") return;
+		tapePlay.resetTape(order.initialTerm);
+		delivery.resetDelivery();
 	};
 
 	const canDeliver = (): boolean => {

@@ -23,7 +23,7 @@ import {
 import { useUiPreferences } from "../../hooks/useUiPreferences";
 import { useWorkbenchSession } from "../../hooks/useWorkbenchSession";
 import { type CustomGadgetRecord, deleteCustomGadget, loadCustomGadgets, saveCustomGadget } from "../../storage";
-import { useKeyScope } from "../../utils/keybus";
+import { shortcutBinding, shortcutTitle, useKeyScope } from "../../utils/keybus";
 import { ExpressionModal } from "../overlays/ExpressionModal";
 import { SaveGadgetModal } from "../overlays/SaveGadgetModal";
 import { DeliveryCounter } from "../workbench/panels/DeliveryCounter";
@@ -109,12 +109,6 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 			return;
 		}
 		copyDraftFragment(session.draft(), "工作台表达式");
-	};
-
-	const handleCopyAtPath = (path: Path): void => {
-		const node = getDraftAtPath(session.draft(), path);
-		if (node === null || node.kind === "hole") return;
-		copyDraftFragment(node, path === "" ? "工作台表达式" : "选中模块");
 	};
 
 	const applyPastedDraft = (candidate: DraftTerm): void => {
@@ -230,85 +224,63 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 		level: "view",
 		active: () => props.active !== false,
 		bindings: [
-			{ key: "Escape", handle: props.onBackToTitle },
-			{
-				predicate: (event) => (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "c",
-				handle: handleCopyCurrent,
-			},
-			{
-				predicate: (event) => (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "v",
-				handle: () => {
-					void handlePasteDraft();
-				},
-			},
-			{ key: "/", handle: () => setShowExprModal(true) },
-			{
-				key: "z",
-				handle: (event) => {
-					if (event.ctrlKey || !event.metaKey) session.undo();
-				},
-			},
-			{
-				key: "q",
-				handle: () => {
-					if (
-						(props.order.mode === "build" || props.order.mode === "typebuild" || props.order.mode === "sandbox") &&
-						session.playTerm() === null &&
-						props.order.allowBlueprint !== false &&
-						session.currentScope().length < PRINT_NAMES.length
-					)
-						session.fillLam();
-					else playFailSound();
-				},
-			},
-			{
-				key: "e",
-				handle: () => {
-					if (
-						(props.order.mode === "build" || props.order.mode === "typebuild" || props.order.mode === "sandbox") &&
-						session.playTerm() === null
-					)
-						session.applyReplacement({ kind: "app", fn: { kind: "hole" }, arg: { kind: "hole" } });
-					else playFailSound();
-				},
-			},
-			{
-				key: "i",
-				handle: () => {
-					if (
-						(props.order.mode === "build" || props.order.mode === "sandbox") &&
-						session.playTerm() === null &&
-						session.shelfUnlockedIds().includes("I")
-					)
-						session.applyReplacement({ kind: "gad", id: "I" });
-					else playFailSound();
-				},
-			},
-			{
-				key: "s",
-				handle: () => {
-					if (
-						(props.order.mode === "build" || props.order.mode === "sandbox") &&
-						session.playTerm() === null &&
-						session.shelfUnlockedIds().includes("S")
-					)
-						session.applyReplacement({ kind: "gad", id: "S" });
-					else playFailSound();
-				},
-			},
-			{ key: "o", handle: props.onOpenSettings },
-			{
-				key: "k",
-				handle: () => {
-					if (
-						(props.order.mode === "build" || props.order.mode === "sandbox") &&
-						session.playTerm() === null &&
-						session.shelfUnlockedIds().includes("K")
-					)
-						session.applyReplacement({ kind: "gad", id: "K" });
-					else playFailSound();
-				},
-			},
+			shortcutBinding("escapeClose", props.onBackToTitle),
+			shortcutBinding("copyDraft", handleCopyCurrent),
+			shortcutBinding("pasteDraft", () => {
+				void handlePasteDraft();
+			}),
+			shortcutBinding("openExpression", () => {
+				if (props.order.mode !== "run") setShowExprModal(true);
+			}),
+			shortcutBinding("undo", (event) => {
+				if (event.ctrlKey || !event.metaKey) session.undo();
+			}),
+			shortcutBinding("fillLam", () => {
+				if (
+					(props.order.mode === "build" || props.order.mode === "typebuild" || props.order.mode === "sandbox") &&
+					session.playTerm() === null &&
+					props.order.allowBlueprint !== false &&
+					session.currentScope().length < PRINT_NAMES.length
+				)
+					session.fillLam();
+				else playFailSound();
+			}),
+			shortcutBinding("fillApp", () => {
+				if (
+					(props.order.mode === "build" || props.order.mode === "typebuild" || props.order.mode === "sandbox") &&
+					session.playTerm() === null
+				)
+					session.applyReplacement({ kind: "app", fn: { kind: "hole" }, arg: { kind: "hole" } });
+				else playFailSound();
+			}),
+			shortcutBinding("fillI", () => {
+				if (
+					(props.order.mode === "build" || props.order.mode === "sandbox") &&
+					session.playTerm() === null &&
+					session.shelfUnlockedIds().includes("I")
+				)
+					session.applyReplacement({ kind: "gad", id: "I" });
+				else playFailSound();
+			}),
+			shortcutBinding("fillS", () => {
+				if (
+					(props.order.mode === "build" || props.order.mode === "sandbox") &&
+					session.playTerm() === null &&
+					session.shelfUnlockedIds().includes("S")
+				)
+					session.applyReplacement({ kind: "gad", id: "S" });
+				else playFailSound();
+			}),
+			shortcutBinding("toggleSettings", props.onOpenSettings),
+			shortcutBinding("fillK", () => {
+				if (
+					(props.order.mode === "build" || props.order.mode === "sandbox") &&
+					session.playTerm() === null &&
+					session.shelfUnlockedIds().includes("K")
+				)
+					session.applyReplacement({ kind: "gad", id: "K" });
+				else playFailSound();
+			}),
 			{
 				predicate: (event) => /^[0-9]$/.test(event.key),
 				handle: (event) => {
@@ -324,42 +296,35 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 					}
 				},
 			},
-			{ key: "x", handle: props.onToggleXRay },
-			{ key: "m", handle: props.onOpenWorkshop },
-			{ key: "h", handle: () => setShowHint(!showHint()) },
-			{
-				key: "f",
-				handle: () => {
-					setPanX(0);
-					setPanY(0);
-					setZoom(1);
-				},
-			},
-			{ key: ["+", "="], handle: () => setZoom(Math.min(2, zoom() + 0.15)) },
-			{ key: ["-", "_"], handle: () => setZoom(Math.max(0.45, zoom() - 0.15)) },
-			{ key: "r", handle: session.clearBench },
-			{ key: "ArrowLeft", handle: session.stepBackward },
-			{ key: "ArrowRight", handle: session.stepForward },
-			{ key: "a", handle: () => session.cycleNodeFocus("left") },
-			{ key: "d", handle: () => session.cycleNodeFocus("right") },
-			{ key: ["Delete", "Backspace"], handle: session.dismantleSelected },
-			{
-				key: "Enter",
-				handle: () => {
-					if (session.deliveredStars() !== null) {
-						if (!props.isLastOrder) props.onNextOrder();
-					} else if ((props.order.mode === "build" || props.order.mode === "typebuild") && session.canDeliver()) {
-						session.deliverOrder();
-					}
-				},
-			},
-			{
-				key: " ",
-				handle: (event) => {
-					if (event.shiftKey) session.fastForwardPlay();
-					else session.startOrStepPlay();
-				},
-			},
+			shortcutBinding("toggleXRay", props.onToggleXRay),
+			shortcutBinding("toggleWorkshop", props.onOpenWorkshop),
+			shortcutBinding("toggleHint", () => setShowHint(!showHint())),
+			shortcutBinding("centerCanvas", () => {
+				setPanX(0);
+				setPanY(0);
+				setZoom(1);
+			}),
+			shortcutBinding("zoomIn", () => {
+				setZoom(Math.min(2, zoom() + 0.15));
+			}),
+			shortcutBinding("zoomOut", () => {
+				setZoom(Math.max(0.45, zoom() - 0.15));
+			}),
+			shortcutBinding("resetBench", session.clearBench),
+			shortcutBinding("stepBack", session.stepBackward),
+			shortcutBinding("stepForward", session.stepForward),
+			shortcutBinding("cyclePrev", () => session.cycleNodeFocus("left")),
+			shortcutBinding("cycleNext", () => session.cycleNodeFocus("right")),
+			shortcutBinding("dismantle", session.dismantleSelected),
+			shortcutBinding("deliverOrNext", () => {
+				if (session.deliveredStars() !== null) {
+					if (!props.isLastOrder) props.onNextOrder();
+				} else if ((props.order.mode === "build" || props.order.mode === "typebuild") && session.canDeliver()) {
+					session.deliverOrder();
+				}
+			}),
+			shortcutBinding("fastForward", session.fastForwardPlay),
+			shortcutBinding("playStep", session.startOrStepPlay),
 		],
 	});
 
@@ -379,7 +344,13 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 				</button>
 
 				<div class="media-controls">
-					<button type="button" class="icon-btn" onClick={session.undo} disabled={!session.canUndo()} title="撤销 (Z)">
+					<button
+						type="button"
+						class="icon-btn"
+						onClick={session.undo}
+						disabled={!session.canUndo()}
+						title={shortcutTitle("undo", "撤销")}
+					>
 						<span>↩</span>
 						<span>回退</span>
 					</button>
@@ -389,7 +360,7 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 							class="icon-btn"
 							onClick={session.startOrStepPlay}
 							disabled={session.hasHoles()}
-							title={session.playTerm() === null ? "开动 (Space)" : "单步 (Space)"}
+							title={shortcutTitle("playStep", session.playTerm() === null ? "开动" : "单步")}
 						>
 							<span>▶</span>
 							<span>{session.playTerm() === null ? "开动" : "单步"}</span>
@@ -399,13 +370,18 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 							class="icon-btn"
 							onClick={session.fastForwardPlay}
 							disabled={session.hasHoles()}
-							title="快进 (Shift+Space)"
+							title={shortcutTitle("fastForward", "快进")}
 						>
 							<span>⏭</span>
 							<span>快进</span>
 						</button>
 						<Show when={session.playTerm() !== null}>
-							<button type="button" class="icon-btn active" onClick={session.stopPlay} title="停机 (Space)">
+							<button
+								type="button"
+								class="icon-btn active"
+								onClick={session.stopPlay}
+								title={shortcutTitle("playStep", "停机")}
+							>
 								<span>■</span>
 								<span>停机</span>
 							</button>
@@ -423,28 +399,50 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 							<span>存为部件</span>
 						</button>
 					</Show>
-					<button type="button" class="icon-btn" onClick={() => setShowExprModal(true)} title="编辑 λ 表达式 (/)">
-						<span>λ</span>
-						<span>表达式</span>
-					</button>
+					<Show when={props.order.mode !== "run"}>
+						<button
+							type="button"
+							class="icon-btn"
+							onClick={() => setShowExprModal(true)}
+							title={shortcutTitle("openExpression", "编辑 λ 表达式")}
+						>
+							<span>λ</span>
+							<span>表达式</span>
+						</button>
+					</Show>
 					<button
 						type="button"
 						class={`icon-btn ${session.isXRay() ? "active" : ""}`}
 						onClick={session.toggleXRay}
-						title="透视 (X)"
+						title={shortcutTitle("toggleXRay", "透视")}
 					>
 						<span>◎</span>
 						<span>透视</span>
 					</button>
-					<button type="button" class="icon-btn" onClick={props.onOpenWorkshop} title="工坊 (M)">
+					<button
+						type="button"
+						class="icon-btn"
+						onClick={props.onOpenWorkshop}
+						title={shortcutTitle("toggleWorkshop", "工坊")}
+					>
 						<span>▦</span>
 						<span>工坊</span>
 					</button>
-					<button type="button" class="icon-btn" onClick={props.onOpenSettings} title="设置 (O)">
+					<button
+						type="button"
+						class="icon-btn"
+						onClick={props.onOpenSettings}
+						title={shortcutTitle("toggleSettings", "设置")}
+					>
 						<span>⚙</span>
 						<span>设置</span>
 					</button>
-					<button type="button" class="icon-btn" onClick={props.onBackToTitle} title="主页 (Esc)">
+					<button
+						type="button"
+						class="icon-btn"
+						onClick={props.onBackToTitle}
+						title={shortcutTitle("escapeClose", "主页")}
+					>
 						<span>⌂</span>
 						<span>主页</span>
 					</button>
@@ -498,7 +496,6 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 									selectedPath={session.selectedPath() ?? void 0}
 									onSelectHole={session.selectHole}
 									onDismantle={session.dismantleAtPath}
-									onCopyNode={handleCopyAtPath}
 								/>
 							}
 						>
@@ -634,9 +631,11 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 					>
 						⌖
 					</button>
-					<button type="button" class="icon-btn" onClick={session.clearBench}>
-						{props.order.mode === "run" ? "重置残局" : "清空桌面"}
-					</button>
+					<Show when={props.order.mode === "run"}>
+						<button type="button" class="icon-btn" onClick={session.clearBench}>
+							↺
+						</button>
+					</Show>
 				</div>
 
 				<Show when={session.tape().length > 1 && session.playTerm() !== null}>

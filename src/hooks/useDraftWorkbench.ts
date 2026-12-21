@@ -13,7 +13,7 @@ import {
 	getScopeAt,
 	setDraftAtPath,
 } from "../engine";
-import { clearLevelDraft, saveLevelDraft } from "../storage";
+import { saveLevelDraft } from "../storage";
 
 const createDebouncedDraftSaver = (
 	delayMs: number,
@@ -67,7 +67,6 @@ interface DraftWorkbench {
 	readonly updateLamTypeAtPath: (path: Path, ty?: Ty) => void;
 	readonly selectHole: (path: Path) => void;
 	readonly undoDraft: () => void;
-	readonly clearBenchDraft: () => void;
 	readonly loadDraft: (initialDraft: DraftTerm) => void;
 	readonly flushDraft: () => void;
 }
@@ -208,16 +207,6 @@ export function useDraftWorkbench(options: UseDraftWorkbenchOptions): DraftWorkb
 		options.onDraftMutated?.();
 	};
 
-	const clearBenchDraft = (): void => {
-		playUndoSound();
-		setCombo(0);
-		clearLevelDraft(options.orderId());
-		setDraft({ kind: "hole" });
-		setSelectedPath("");
-		setHistory([]);
-		options.onDraftMutated?.();
-	};
-
 	const loadDraft = (initialDraft: DraftTerm): void => {
 		setDraft(initialDraft);
 		setSelectedPath(findFirstHole(initialDraft, ""));
@@ -243,7 +232,6 @@ export function useDraftWorkbench(options: UseDraftWorkbenchOptions): DraftWorkb
 		updateLamTypeAtPath,
 		selectHole,
 		undoDraft,
-		clearBenchDraft,
 		loadDraft,
 		flushDraft: draftSaver.flush,
 	};

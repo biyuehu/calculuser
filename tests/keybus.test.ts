@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { dispatchKeyEvent, registerKeyScope } from "../src/utils/keybus";
+import { dispatchKeyEvent, registerKeyScope, shortcutBinding, shortcutTitle } from "../src/utils/keybus";
 
 describe("keybus", () => {
 	it("prioritizes modal scope over view scope and suppresses view on modal active", () => {
@@ -73,5 +73,56 @@ describe("keybus", () => {
 		expect(action).toHaveBeenCalledTimes(1);
 
 		unregister();
+	});
+
+	it("gates input targets unless inInput is enabled and matches modifiers", () => {
+		class FakeElement {
+			public readonly tagName = "TEXTAREA";
+		}
+		const prevHTMLElement = globalThis.HTMLElement;
+		(globalThis as unknown as { HTMLElement: unknown }).HTMLElement = FakeElement;
+		const fakeTextarea = new FakeElement();
+		const viewAction = vi.fn();
+		const modalEsc = vi.fn();
+		const modalSubmit = vi.fn();
+
+		const unregisterView = registerKeyScope({
+			id: "view",
+			level: "view",
+			bindings: [shortcutBinding("fillLam", viewAction)],
+		});
+		const unregisterModal = registerKeyScope({
+			id: "modal",
+			level: "modal",
+			bindings: [shortcutBinding("escapeClose", modalEsc), shortcutBinding("modalSubmit", modalSubmit)],
+		});
+
+		try {
+			const preventDefault = vi.fn();
+			expect(dispatchKeyEvent({ key: "q", target: fakeTextarea as unknown as EventTarget, preventDefault })).toBe(
+				false,
+			);
+			expect(viewAction).not.toHaveBeenCalled();
+
+			expect(
+				dispatchKeyEvent({
+					key: "Enter",
+					ctrlKey: true,
+					target: fakeTextarea as unknown as EventTarget,
+					preventDefault,
+				}),
+			).toBe(true);
+			expect(modalSubmit).toHaveBeenCalledTimes(1);
+
+			expect(dispatchKeyEvent({ key: "Escape", target: fakeTextarea as unknown as EventTarget, preventDefault })).toBe(
+				true,
+			);
+			expect(modalEsc).toHaveBeenCalledTimes(1);
+			expect(shortcutTitle("openExpression", "编辑 λ 表达式")).toBe("编辑 λ 表达式 (/)");
+		} finally {
+			unregisterModal();
+			unregisterView();
+			(globalThis as unknown as { HTMLElement: unknown }).HTMLElement = prevHTMLElement;
+		}
 	});
 });

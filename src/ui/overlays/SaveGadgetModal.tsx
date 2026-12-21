@@ -2,7 +2,7 @@ import { type JSX, Show, createMemo, createSignal } from "solid-js";
 import { Portal } from "solid-js/web";
 import { COMBINATORS, deriveGadgetVisuals } from "../../content";
 import { type Registry, type Term, printXRayTerm } from "../../engine";
-import { useKeyScope } from "../../utils/keybus";
+import { shortcutBinding, useKeyScope } from "../../utils/keybus";
 
 interface SaveGadgetModalProps {
 	readonly currentTerm: Term;
@@ -36,14 +36,8 @@ export function SaveGadgetModal(props: SaveGadgetModalProps): JSX.Element {
 		id: "save-gadget-modal",
 		level: "modal",
 		bindings: [
-			{ key: "Escape", handle: props.onClose },
-			{
-				key: "Enter",
-				handle: (event) => {
-					event.preventDefault();
-					handleConfirm();
-				},
-			},
+			shortcutBinding("escapeClose", props.onClose),
+			{ key: "Enter", inInput: true, handle: () => handleConfirm() },
 		],
 	});
 
@@ -51,15 +45,11 @@ export function SaveGadgetModal(props: SaveGadgetModalProps): JSX.Element {
 		<Portal>
 			<div
 				class="modal-backdrop"
-				onClick={props.onClose}
-				onKeyDown={(event) => event.key === "Escape" && props.onClose()}
+				onPointerDown={(event) => {
+					if (event.target === event.currentTarget) props.onClose();
+				}}
 			>
-				<div
-					class="modal-card"
-					style={{ width: "460px" }}
-					onClick={(event) => event.stopPropagation()}
-					onKeyDown={(event) => event.stopPropagation()}
-				>
+				<div class="modal-card" style={{ width: "460px" }}>
 					<header style={{ display: "flex", "justify-content": "space-between", "align-items": "center" }}>
 						<h3 style={{ margin: "0", "font-size": "15px", "font-weight": "700" }}>存为自定义部件</h3>
 						<button type="button" class="icon-btn" onClick={props.onClose}>

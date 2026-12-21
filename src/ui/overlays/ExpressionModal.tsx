@@ -1,7 +1,7 @@
 import { type JSX, Show, createSignal, onMount } from "solid-js";
 import { Portal } from "solid-js/web";
 import { type DraftTerm, findDraftViolation, parseLambda, termToDraft } from "../../engine";
-import { useKeyScope } from "../../utils/keybus";
+import { shortcutBinding, shortcutKeyLabel, useKeyScope } from "../../utils/keybus";
 
 interface ExpressionModalProps {
 	readonly initialText: string;
@@ -71,33 +71,25 @@ export function ExpressionModal(props: ExpressionModalProps): JSX.Element {
 	useKeyScope({
 		id: "expression-modal",
 		level: "modal",
-		bindings: [{ key: "Escape", handle: props.onClose }],
+		bindings: [
+			shortcutBinding("escapeClose", props.onClose),
+			shortcutBinding("modalSubmit", () => {
+				if (props.editable) handleApplyWhole();
+			}),
+		],
 	});
 
 	return (
 		<Portal>
 			<div
 				class="modal-backdrop"
-				onClick={props.onClose}
-				onKeyDown={(event) => event.key === "Escape" && props.onClose()}
+				onPointerDown={(event) => {
+					if (event.target === event.currentTarget) props.onClose();
+				}}
 			>
-				<div
-					class="modal-card"
-					style={{ width: "520px" }}
-					onClick={(event) => event.stopPropagation()}
-					onKeyDown={(event) => {
-						event.stopPropagation();
-						if (event.key === "Escape") {
-							event.preventDefault();
-							props.onClose();
-						} else if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && props.editable) {
-							event.preventDefault();
-							handleApplyWhole();
-						}
-					}}
-				>
+				<div class="modal-card" style={{ width: "520px" }}>
 					<header style={{ display: "flex", "justify-content": "space-between", "align-items": "center" }}>
-						<h3 style={{ margin: "0", "font-size": "15px", "font-weight": "700" }}>λ 表达式导入 / 导出</h3>
+						<h3 style={{ margin: "0", "font-size": "15px", "font-weight": "700" }}>λ 表达式编辑</h3>
 						<button type="button" class="icon-btn" onClick={props.onClose}>
 							✕
 						</button>
@@ -158,7 +150,12 @@ export function ExpressionModal(props: ExpressionModalProps): JSX.Element {
 								</button>
 							</Show>
 							<Show when={props.editable}>
-								<button type="button" class="icon-btn active" onClick={handleApplyWhole} title="Ctrl+Enter">
+								<button
+									type="button"
+									class="icon-btn active"
+									onClick={handleApplyWhole}
+									title={shortcutKeyLabel("modalSubmit")}
+								>
 									覆盖工作台
 								</button>
 							</Show>

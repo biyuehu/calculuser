@@ -1,9 +1,9 @@
-import { type JSX, Show, createSignal } from "solid-js";
+import { For, type JSX, Show, createSignal } from "solid-js";
 import { version } from "../../../package.json";
 import { setBgmVolume } from "../../audio/bgm";
 import { playFailSound, playPassSound, setMasterVolume } from "../../audio/synth";
 import { type SettingsState, exportSaveJson, importSaveJson } from "../../storage";
-import { useKeyScope } from "../../utils/keybus";
+import { SHORTCUT_GROUPS, getGuideShortcuts, shortcutBinding, useKeyScope } from "../../utils/keybus";
 
 interface MachineryPanelProps {
 	readonly initialTab?: "settings" | "controls" | "about";
@@ -76,16 +76,14 @@ export function MachineryPanel(props: MachineryPanelProps): JSX.Element {
 		id: "machinery-panel",
 		level: "modal",
 		bindings: [
-			{ key: ["Escape", "o"], handle: handleClose },
-			{
-				key: "Tab",
-				handle: (e) => {
-					const tabs: readonly ("settings" | "controls" | "about")[] = ["settings", "controls", "about"];
-					const currentIdx = tabs.indexOf(activeTab());
-					const nextIdx = e.shiftKey ? (currentIdx - 1 + tabs.length) % tabs.length : (currentIdx + 1) % tabs.length;
-					setActiveTab(tabs[nextIdx]);
-				},
-			},
+			shortcutBinding("escapeClose", handleClose),
+			shortcutBinding("toggleSettings", handleClose),
+			shortcutBinding("modalTab", (e) => {
+				const tabs: readonly ("settings" | "controls" | "about")[] = ["settings", "controls", "about"];
+				const currentIdx = tabs.indexOf(activeTab());
+				const nextIdx = e.shiftKey ? (currentIdx - 1 + tabs.length) % tabs.length : (currentIdx + 1) % tabs.length;
+				setActiveTab(tabs[nextIdx]);
+			}),
 		],
 	});
 
@@ -296,219 +294,31 @@ export function MachineryPanel(props: MachineryPanelProps): JSX.Element {
 
 				<Show when={activeTab() === "controls"}>
 					<section class="machinery-section controls-section">
-						<div class="shortcut-group">
-							<div class="shortcut-group-title">装配与零件填入</div>
-							<div class="shortcut-row">
-								<span>开槽（抽象机）</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">Q</span>
+						<For each={SHORTCUT_GROUPS}>
+							{(group) => (
+								<div class="shortcut-group">
+									<div class="shortcut-group-title">{group.title}</div>
+									<For each={getGuideShortcuts(group.id)}>
+										{(entry) => (
+											<div class="shortcut-row">
+												<span>{entry.label}</span>
+												<div class="shortcut-key-badge">
+													<For each={entry.badge.split(/(\[[^\]]+\])/).filter((token) => token.trim().length > 0)}>
+														{(token) =>
+															token.startsWith("[") && token.endsWith("]") ? (
+																<span class="key-cap">{token.slice(1, -1)}</span>
+															) : (
+																<span>{token.trim()}</span>
+															)
+														}
+													</For>
+												</div>
+											</div>
+										)}
+									</For>
 								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>喂入（应用连接器）</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">E</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>填入对应工具</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">I</span>
-									<span class="key-cap">S</span>
-									<span class="key-cap">K</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>填入作用域信号珠（0 为当前最内层）</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">0</span>
-									<span>~</span>
-									<span class="key-cap">9</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>左右循环切换选中的空槽 / 模块</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">A</span>
-									<span class="key-cap">D</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>选中空槽或任意模块</span>
-								<div class="shortcut-key-badge">
-									<span>左键点击</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>复制选中模块 / 整式</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">Ctrl</span>
-									<span>+</span>
-									<span class="key-cap">C</span>
-									<span>或 Ctrl+点击</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>粘贴并填入 / 替换选中位置</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">Ctrl</span>
-									<span>+</span>
-									<span class="key-cap">V</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>打开 λ 表达式编辑（输入 \ 自动转 λ）</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">/</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>拆解零件</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">Del</span>
-									<span>/</span>
-									<span class="key-cap">Backspace</span>
-									<span>或右键</span>
-								</div>
-							</div>
-						</div>
-
-						<div class="shortcut-group">
-							<div class="shortcut-group-title">运转、试机与关卡</div>
-							<div class="shortcut-row">
-								<span>单步开动 / 单步归约</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">Space</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>快进到底</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">Shift</span>
-									<span>+</span>
-									<span class="key-cap">Space</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>纸带时间轴步退 / 步进</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">←</span>
-									<span class="key-cap">→</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>重置关卡纸带或工作台</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">R</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>验货交付 / 通关下一关</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">Enter</span>
-								</div>
-							</div>
-						</div>
-
-						<div class="shortcut-group">
-							<div class="shortcut-group-title">视口与界面辅助</div>
-							<div class="shortcut-row">
-								<span>集中画布</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">F</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>切换全屏显示</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">F11</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>画布缩放</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">+</span>
-									<span class="key-cap">-</span>
-									<span>或滚轮</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>平移视口</span>
-								<div class="shortcut-key-badge">
-									<span>左键拖拽空白画布</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>透视模式</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">X</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>显示 / 收起提示</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">H</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>工坊总览地图开关</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">M</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>设置面板与指南开关</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">O</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>关闭弹窗 / 返回主界面</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">Esc</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>弹窗内切换标签页</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">Tab</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>撤销上一步操作</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">Z</span>
-									<span>或</span>
-									<span class="key-cap">Ctrl+Z</span>
-								</div>
-							</div>
-						</div>
-
-						<div class="shortcut-group">
-							<div class="shortcut-group-title">剧情对话与接待台</div>
-							<div class="shortcut-row">
-								<span>推进对话 / 立即显现文本</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">Space</span>
-									<span>/</span>
-									<span class="key-cap">Enter</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>选择对应数字分支选项</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">1</span>
-									<span>~</span>
-									<span class="key-cap">9</span>
-								</div>
-							</div>
-							<div class="shortcut-row">
-								<span>跳过剧情对话</span>
-								<div class="shortcut-key-badge">
-									<span class="key-cap">Esc</span>
-								</div>
-							</div>
-						</div>
+							)}
+						</For>
 					</section>
 				</Show>
 

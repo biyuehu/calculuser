@@ -123,7 +123,7 @@ export function ExpressionModal(props: ExpressionModalProps): JSX.Element {
 							style={{
 								background: "var(--surface-2)",
 								border: "1px solid var(--border-subtle)",
-								"border-radius": "8px",
+								"border-radius": "2px",
 								padding: "10px 12px",
 								color: "var(--text-primary)",
 								"font-family": "var(--font-mono)",

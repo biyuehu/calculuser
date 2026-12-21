@@ -61,7 +61,7 @@ export function SaveGadgetModal(props: SaveGadgetModalProps): JSX.Element {
 						style={{
 							background: "var(--surface-2)",
 							border: "1px solid var(--border-subtle)",
-							"border-radius": "8px",
+							"border-radius": "2px",
 							padding: "10px 12px",
 							display: "flex",
 							"flex-direction": "column",
@@ -98,7 +98,7 @@ export function SaveGadgetModal(props: SaveGadgetModalProps): JSX.Element {
 									style={{
 										background: "var(--surface-2)",
 										border: "1px solid var(--border-subtle)",
-										"border-radius": "6px",
+										"border-radius": "2px",
 										padding: "6px 10px",
 										color: "var(--text-primary)",
 										"font-family": "var(--font-mono)",
@@ -139,7 +139,7 @@ export function SaveGadgetModal(props: SaveGadgetModalProps): JSX.Element {
 								style={{
 									background: "var(--surface-2)",
 									border: "1px solid var(--border-subtle)",
-									"border-radius": "6px",
+									"border-radius": "2px",
 									padding: "6px 10px",
 									color: "var(--text-primary)",
 									"font-size": "13px",

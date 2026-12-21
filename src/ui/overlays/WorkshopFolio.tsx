@@ -334,7 +334,7 @@ export function WorkshopFolio(props: WorkshopFolioProps): JSX.Element {
 																color: "var(--text-muted)",
 																background: "var(--surface-1)",
 																padding: "3px 6px",
-																"border-radius": "4px",
+																"border-radius": "2px",
 															}}
 														>
 															{tool.defText}

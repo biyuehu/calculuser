@@ -3,6 +3,7 @@
 	"drop_first_ki": "@K @I",
 	"blueprint_identity": "λx. x",
 	"const_k": "λx.λy. x",
+	"s_dup_i": "@S @I @I",
 	"skk_identity": "@S @K @K",
 	"reverse_apply": "λx.λy. y x",
 	"tb_identity": "λ(x: A). x",

@@ -50,7 +50,7 @@ describe("Constructive Level Solvability", () => {
 	const runOrders = LEVELS.filter((l) => l.mode === "run");
 
 	it("covers every build level with a valid, constraint-compliant solution", () => {
-		expect(buildOrders.length).toBe(56);
+		expect(buildOrders.length).toBe(57);
 		for (const order of buildOrders) {
 			const source = LEVEL_SOLUTIONS[order.id];
 			expect(source, `Missing canonical solution for ${order.code} (${order.id})`).toBeDefined();
@@ -89,7 +89,7 @@ describe("Constructive Level Solvability", () => {
 	});
 
 	it("verifies every run level reduces from initialTerm to targetTerm within stepBudget", () => {
-		expect(runOrders.length).toBe(11);
+		expect(runOrders.length).toBe(12);
 		for (const order of runOrders) {
 			let current = order.initialTerm;
 			let steps = 0;

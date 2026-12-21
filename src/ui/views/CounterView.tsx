@@ -257,9 +257,6 @@ export function CounterView(props: CounterViewProps): JSX.Element {
 			<div class="counter-desk">
 				<div class="counter-desk-wood">
 					<div class="counter-wood-grain" />
-					<div class="counter-station-tray">
-						<span class="counter-brass-plaque">接待台 · 验货窗</span>
-					</div>
 				</div>
 			</div>
 

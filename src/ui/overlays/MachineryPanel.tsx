@@ -353,6 +353,35 @@ export function MachineryPanel(props: MachineryPanelProps): JSX.Element {
 								</div>
 							</div>
 							<div class="shortcut-row">
+								<span>选中空槽或任意模块</span>
+								<div class="shortcut-key-badge">
+									<span>左键点击</span>
+								</div>
+							</div>
+							<div class="shortcut-row">
+								<span>复制选中模块 / 整式</span>
+								<div class="shortcut-key-badge">
+									<span class="key-cap">Ctrl</span>
+									<span>+</span>
+									<span class="key-cap">C</span>
+									<span>或 Ctrl+点击</span>
+								</div>
+							</div>
+							<div class="shortcut-row">
+								<span>粘贴并填入 / 替换选中位置</span>
+								<div class="shortcut-key-badge">
+									<span class="key-cap">Ctrl</span>
+									<span>+</span>
+									<span class="key-cap">V</span>
+								</div>
+							</div>
+							<div class="shortcut-row">
+								<span>打开 λ 表达式编辑（输入 \ 自动转 λ）</span>
+								<div class="shortcut-key-badge">
+									<span class="key-cap">/</span>
+								</div>
+							</div>
+							<div class="shortcut-row">
 								<span>拆解零件</span>
 								<div class="shortcut-key-badge">
 									<span class="key-cap">Del</span>

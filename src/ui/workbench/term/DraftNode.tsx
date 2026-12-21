@@ -11,6 +11,7 @@ interface DraftNodeProps {
 	readonly onEditType?: (path: Path, currentTy: Ty) => void;
 	readonly onSelectHole: (path: Path) => void;
 	readonly onDismantle: (path: Path) => void;
+	readonly onCopyNode: (path: Path) => void;
 }
 
 export function DraftNode(props: DraftNodeProps): JSX.Element {
@@ -19,6 +20,18 @@ export function DraftNode(props: DraftNodeProps): JSX.Element {
 		event.stopPropagation();
 		props.onDismantle(props.path);
 	};
+
+	const handleNodePointerDown = (event: PointerEvent): void => {
+		if (event.button !== 0) return;
+		event.stopPropagation();
+		props.onSelectHole(props.path);
+		if (event.ctrlKey || event.metaKey) {
+			event.preventDefault();
+			props.onCopyNode(props.path);
+		}
+	};
+
+	const isSelected = (): boolean => props.path === props.selectedPath;
 
 	return (
 		<>
@@ -39,7 +52,8 @@ export function DraftNode(props: DraftNodeProps): JSX.Element {
 					case "var":
 						return (
 							<span
-								class="signal-orb"
+								class={`signal-orb ${isSelected() ? "node-selected" : ""}`}
+								onPointerDown={handleNodePointerDown}
 								onContextMenu={handleDismantle}
 								style={{
 									background: getVariableColor(node.name),
@@ -49,14 +63,23 @@ export function DraftNode(props: DraftNodeProps): JSX.Element {
 						);
 					case "atom":
 						return (
-							<span class="atom-token" onContextMenu={handleDismantle}>
+							<span
+								class={`atom-token ${isSelected() ? "node-selected" : ""}`}
+								onPointerDown={handleNodePointerDown}
+								onContextMenu={handleDismantle}
+							>
 								{node.name}
 							</span>
 						);
 					case "gad": {
 						const meta = getGadgetMeta(node.id);
 						return (
-							<span class="gadget-token" title={meta.name} onContextMenu={handleDismantle}>
+							<span
+								class={`gadget-token ${isSelected() ? "node-selected" : ""}`}
+								title={meta.name}
+								onPointerDown={handleNodePointerDown}
+								onContextMenu={handleDismantle}
+							>
 								<span class={`gadget-glyph ${meta.shape}`} style={{ background: meta.accent }}>
 									{meta.symbol}
 								</span>
@@ -67,7 +90,8 @@ export function DraftNode(props: DraftNodeProps): JSX.Element {
 					case "lam":
 						return (
 							<span
-								class="machine-lam"
+								class={`machine-lam ${isSelected() ? "node-selected" : ""}`}
+								onPointerDown={handleNodePointerDown}
 								onContextMenu={handleDismantle}
 								style={{ "--socket-color": getVariableColor(node.param) }}
 							>
@@ -101,13 +125,18 @@ export function DraftNode(props: DraftNodeProps): JSX.Element {
 										selectedPath={props.selectedPath}
 										onSelectHole={props.onSelectHole}
 										onDismantle={props.onDismantle}
+										onCopyNode={props.onCopyNode}
 									/>
 								</span>
 							</span>
 						);
 					case "app":
 						return (
-							<span class="machine-app" onContextMenu={handleDismantle}>
+							<span
+								class={`machine-app ${isSelected() ? "node-selected" : ""}`}
+								onPointerDown={handleNodePointerDown}
+								onContextMenu={handleDismantle}
+							>
 								<DraftNode
 									draft={node.fn}
 									path={`${props.path}f`}
@@ -116,6 +145,7 @@ export function DraftNode(props: DraftNodeProps): JSX.Element {
 									selectedPath={props.selectedPath}
 									onSelectHole={props.onSelectHole}
 									onDismantle={props.onDismantle}
+									onCopyNode={props.onCopyNode}
 								/>
 								<span class="feed-connector">◀</span>
 								<DraftNode
@@ -126,6 +156,7 @@ export function DraftNode(props: DraftNodeProps): JSX.Element {
 									selectedPath={props.selectedPath}
 									onSelectHole={props.onSelectHole}
 									onDismantle={props.onDismantle}
+									onCopyNode={props.onCopyNode}
 								/>
 							</span>
 						);

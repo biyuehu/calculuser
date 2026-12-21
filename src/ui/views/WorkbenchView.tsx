@@ -2,6 +2,7 @@ import { type JSX, Show, createEffect, createMemo, createSignal } from "solid-js
 import { playFailSound, playSnapSound } from "../../audio/synth";
 import { type OrderLevel, getOrderUnlockedTools, unlockAchievement } from "../../content";
 import {
+	type DraftTerm,
 	PRINT_NAMES,
 	type Path,
 	type Registry,
@@ -9,9 +10,13 @@ import {
 	type Ty,
 	collectBaseTypes,
 	draftToTerm,
+	findDraftViolation,
 	formatTy,
+	getDraftAtPath,
 	inferDraftType,
 	inlineCustomGadgets,
+	parseLambda,
+	printDraft,
 	registerGadget,
 	termToDraft,
 } from "../../engine";
@@ -19,6 +24,7 @@ import { useUiPreferences } from "../../hooks/useUiPreferences";
 import { useWorkbenchSession } from "../../hooks/useWorkbenchSession";
 import { type CustomGadgetRecord, deleteCustomGadget, loadCustomGadgets, saveCustomGadget } from "../../storage";
 import { useKeyScope } from "../../utils/keybus";
+import { ExpressionModal } from "../overlays/ExpressionModal";
 import { SaveGadgetModal } from "../overlays/SaveGadgetModal";
 import { DeliveryCounter } from "../workbench/panels/DeliveryCounter";
 import { OrderSlip } from "../workbench/panels/OrderSlip";
@@ -68,6 +74,100 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 	);
 	const [customGadgets, setCustomGadgets] = createSignal<Record<string, CustomGadgetRecord>>(loadCustomGadgets());
 	const [showSaveGadgetModal, setShowSaveGadgetModal] = createSignal<boolean>(false);
+	const [showExprModal, setShowExprModal] = createSignal<boolean>(false);
+	const [copiedDraft, setCopiedDraft] = createSignal<DraftTerm | null>(null);
+
+	const canEditDraft = (): boolean =>
+		(props.order.mode === "build" || props.order.mode === "typebuild" || props.order.mode === "sandbox") &&
+		session.playTerm() === null;
+
+	const allowLam = (): boolean => props.order.mode !== "run" && props.order.allowBlueprint !== false;
+
+	const copyDraftFragment = (fragment: DraftTerm, label: string): void => {
+		setCopiedDraft(fragment);
+		const text = printDraft(fragment);
+		if ("clipboard" in navigator)
+			navigator.clipboard.writeText(text).catch(() => {
+				// Clipboard write may be denied outside secure contexts; in-app buffer still holds the fragment.
+			});
+		playSnapSound(1);
+		session.showNotice(`已复制${label}`);
+	};
+
+	const handleCopyCurrent = (): void => {
+		const activePlay = session.playTerm();
+		if (activePlay !== null) {
+			copyDraftFragment(termToDraft(activePlay), "当前表达式");
+			return;
+		}
+		const selPath = session.selectedPath();
+		const selectedNode = selPath !== null ? getDraftAtPath(session.draft(), selPath) : null;
+		if (selectedNode !== null && selectedNode.kind !== "hole") {
+			copyDraftFragment(selectedNode, selPath === "" ? "工作台表达式" : "选中模块");
+			return;
+		}
+		if (session.draft().kind === "hole") {
+			playFailSound();
+			return;
+		}
+		copyDraftFragment(session.draft(), "工作台表达式");
+	};
+
+	const handleCopyAtPath = (path: Path): void => {
+		const node = getDraftAtPath(session.draft(), path);
+		if (node === null || node.kind === "hole") return;
+		copyDraftFragment(node, path === "" ? "工作台表达式" : "选中模块");
+	};
+
+	const applyPastedDraft = (candidate: DraftTerm): void => {
+		const violation = findDraftViolation(
+			candidate,
+			new Set(props.registry.keys()),
+			session.shelfUnlockedIds(),
+			allowLam(),
+		);
+		if (violation !== null) {
+			playFailSound();
+			session.showNotice(violation);
+			return;
+		}
+		session.applyReplacement(candidate);
+	};
+
+	const handlePasteDraft = async (): Promise<void> => {
+		if (!canEditDraft()) {
+			playFailSound();
+			return;
+		}
+		if (session.selectedPath() === null) {
+			playFailSound();
+			session.showNotice("请先点击选中要粘贴或替换的节点或空位");
+			return;
+		}
+		let clipText = "";
+		if ("clipboard" in navigator) {
+			try {
+				clipText = (await navigator.clipboard.readText()).trim();
+			} catch {
+				// Clipboard read may be denied; fall back to in-app copiedDraft buffer.
+			}
+		}
+		const buffered = copiedDraft();
+		if (buffered !== null && (clipText.length === 0 || clipText === printDraft(buffered))) {
+			applyPastedDraft(buffered);
+			return;
+		}
+		if (clipText.length > 0) {
+			try {
+				applyPastedDraft(termToDraft(parseLambda(clipText)));
+			} catch (err) {
+				playFailSound();
+				session.showNotice(err instanceof Error ? `粘贴解析失败：${err.message}` : "粘贴的表达式无法解析");
+			}
+			return;
+		}
+		playFailSound();
+	};
 
 	const handleOpenSaveGadget = (): void => {
 		if (session.hasHoles()) return;
@@ -133,6 +233,17 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 		active: () => props.active !== false,
 		bindings: [
 			{ key: "Escape", handle: props.onBackToTitle },
+			{
+				predicate: (event) => (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "c",
+				handle: handleCopyCurrent,
+			},
+			{
+				predicate: (event) => (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "v",
+				handle: () => {
+					void handlePasteDraft();
+				},
+			},
+			{ key: "/", handle: () => setShowExprModal(true) },
 			{
 				key: "z",
 				handle: (event) => {
@@ -314,6 +425,10 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 							<span>存为部件</span>
 						</button>
 					</Show>
+					<button type="button" class="icon-btn" onClick={() => setShowExprModal(true)} title="编辑 λ 表达式 (/)">
+						<span>λ</span>
+						<span>表达式</span>
+					</button>
 					<button
 						type="button"
 						class={`icon-btn ${session.isXRay() ? "active" : ""}`}
@@ -385,6 +500,7 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 									selectedPath={session.selectedPath() ?? void 0}
 									onSelectHole={session.selectHole}
 									onDismantle={session.dismantleAtPath}
+									onCopyNode={handleCopyAtPath}
 								/>
 							}
 						>
@@ -569,6 +685,35 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 						onClose={() => setShowSaveGadgetModal(false)}
 						onSave={handleSaveGadget}
 					/>
+				</Show>
+
+				<Show when={showExprModal()}>
+					{(_) => {
+						const activePlay = session.playTerm();
+						const initialText = printDraft(activePlay !== null ? termToDraft(activePlay) : session.draft());
+						const selPath = session.selectedPath();
+						const selNode = selPath !== null ? getDraftAtPath(session.draft(), selPath) : null;
+						return (
+							<ExpressionModal
+								initialText={initialText}
+								editable={canEditDraft()}
+								hasSelectedTarget={selPath !== null}
+								selectedIsHole={selNode !== null && selNode.kind === "hole"}
+								knownIds={new Set(props.registry.keys())}
+								allowedIds={session.shelfUnlockedIds()}
+								allowLam={allowLam()}
+								onClose={() => setShowExprModal(false)}
+								onApplyWhole={(nextDraft) => {
+									session.replaceWholeDraft(nextDraft);
+									setShowExprModal(false);
+								}}
+								onApplyToSelected={(nextDraft) => {
+									session.applyReplacement(nextDraft);
+									setShowExprModal(false);
+								}}
+							/>
+						);
+					}}
 				</Show>
 			</main>
 		</div>

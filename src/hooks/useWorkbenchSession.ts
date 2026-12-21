@@ -50,6 +50,8 @@ interface WorkbenchSession {
 	readonly hasHoles: Accessor<boolean>;
 	readonly canDeliver: Accessor<boolean>;
 	readonly applyReplacement: (replacement: DraftTerm) => void;
+	readonly replaceWholeDraft: (nextDraft: DraftTerm) => void;
+	readonly showNotice: (message: string) => void;
 	readonly dismantleAtPath: (path: Path) => void;
 	readonly dismantleSelected: () => void;
 	readonly cycleHoleFocus: (direction: "left" | "right") => void;
@@ -211,6 +213,8 @@ export function useWorkbenchSession(options: WorkbenchSessionOptions): Workbench
 		hasHoles: draftBench.hasHoles,
 		canDeliver,
 		applyReplacement: draftBench.applyReplacement,
+		replaceWholeDraft: draftBench.replaceWholeDraft,
+		showNotice: draftBench.showNotice,
 		dismantleAtPath: draftBench.dismantleAtPath,
 		dismantleSelected: draftBench.dismantleSelected,
 		cycleHoleFocus: draftBench.cycleHoleFocus,

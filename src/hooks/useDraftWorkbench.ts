@@ -58,6 +58,8 @@ interface DraftWorkbench {
 	readonly canUndoDraft: Accessor<boolean>;
 	readonly draftNotice: Accessor<string | null>;
 	readonly applyReplacement: (replacement: DraftTerm) => void;
+	readonly replaceWholeDraft: (nextDraft: DraftTerm) => void;
+	readonly showNotice: (message: string) => void;
 	readonly dismantleAtPath: (path: Path) => void;
 	readonly dismantleSelected: () => void;
 	readonly cycleHoleFocus: (direction: "left" | "right") => void;
@@ -106,6 +108,16 @@ export function useDraftWorkbench(options: UseDraftWorkbenchOptions): DraftWorkb
 		setDraft(updated);
 		setSelectedPath(findFirstHole(updated, ""));
 		draftSaver.schedule(options.orderId(), updated);
+		options.onDraftMutated?.();
+	};
+
+	const replaceWholeDraft = (nextDraft: DraftTerm): void => {
+		playSnapSound(combo());
+		setCombo(combo() + 1);
+		setHistory([...history(), draft()]);
+		setDraft(nextDraft);
+		setSelectedPath(findFirstHole(nextDraft, ""));
+		draftSaver.schedule(options.orderId(), nextDraft);
 		options.onDraftMutated?.();
 	};
 
@@ -222,6 +234,8 @@ export function useDraftWorkbench(options: UseDraftWorkbenchOptions): DraftWorkb
 		canUndoDraft,
 		draftNotice,
 		applyReplacement,
+		replaceWholeDraft,
+		showNotice,
 		dismantleAtPath,
 		dismantleSelected,
 		cycleHoleFocus,

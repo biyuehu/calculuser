@@ -35,7 +35,7 @@ const CHARACTER_STANDEES: Partial<Record<DialogueSpeaker, Partial<Record<Dialogu
 		confused: "/characters/church_confused.png",
 	},
 	guest: {
-		default: "/characters/guest_default.svg",
+		default: "/characters/guest_default.png",
 	},
 	master: {
 		default: "/characters/master_default.svg",
@@ -49,7 +49,7 @@ const PRELOAD_STANDEES = [
 	"/characters/church_speechless.png",
 	"/characters/church_angry.png",
 	"/characters/church_confused.png",
-	"/characters/guest_default.svg",
+	"/characters/guest_default.png",
 	"/characters/master_default.svg",
 ] as const;
 

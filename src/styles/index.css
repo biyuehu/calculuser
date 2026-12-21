@@ -1907,9 +1907,12 @@ body {
 	justify-content: center;
 	height: 100vh;
 	width: 100vw;
-	background: rgba(30, 66, 57, 0.65);
-	backdrop-filter: blur(22px) saturate(130%);
-	-webkit-backdrop-filter: blur(22px) saturate(130%);
+	background-color: var(--desk-bg);
+	background-image: linear-gradient(to right, rgba(115, 226, 200, 0.1) 1px, transparent 1px),
+		linear-gradient(to bottom, rgba(115, 226, 200, 0.1) 1px, transparent 1px),
+		linear-gradient(to right, rgba(115, 226, 200, 0.04) 1px, transparent 1px),
+		linear-gradient(to bottom, rgba(115, 226, 200, 0.04) 1px, transparent 1px);
+	background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
 	animation: titleScreenFadeIn 0.3s var(--ease-smooth);
 	transition: opacity 0.28s var(--ease-smooth);
 	will-change: opacity;
@@ -1929,9 +1932,7 @@ body {
 	content: "";
 	position: absolute;
 	inset: 0;
-	background-image: radial-gradient(ellipse at 50% 30%, rgba(217, 119, 87, 0.1) 0%, transparent 55%),
-		radial-gradient(circle at 20% 80%, rgba(98, 153, 135, 0.08) 0%, transparent 45%),
-		radial-gradient(circle at 80% 70%, rgba(2, 132, 199, 0.06) 0%, transparent 45%);
+	background: radial-gradient(circle at center, transparent 42%, rgba(10, 26, 22, 0.6) 100%);
 	pointer-events: none;
 }
 
@@ -1942,18 +1943,18 @@ body {
 
 .title-card {
 	position: relative;
-	background: rgba(37, 79, 69, 0.96);
+	background: var(--surface-1);
 	border: 1.5px solid var(--border-strong);
 	border-top: 4px solid var(--accent-clay);
 	border-radius: 2px;
-	padding: 36px 42px;
-	width: 450px;
+	padding: 20px 30px 28px;
+	width: 400px;
 	max-width: 90vw;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 22px;
-	box-shadow: 8px 8px 0 rgba(10, 26, 22, 0.65);
+	gap: 18px;
+	box-shadow: 8px 8px 0 rgba(10, 26, 22, 0.7);
 	animation: modalCardPop 0.3s var(--ease-overshoot);
 	transition: transform 0.24s var(--ease-overshoot), opacity 0.22s var(--ease-smooth);
 	will-change: transform, opacity;
@@ -1969,32 +1970,31 @@ body {
 	flex-direction: column;
 	align-items: center;
 	text-align: center;
+	gap: 12px;
 }
 
 .title-logo {
-	width: 76px;
-	height: 76px;
-	border-radius: 3px;
-	border: 2px solid var(--border-strong);
-	margin-bottom: 12px;
-	box-shadow: var(--shadow-hard);
+	width: 134px;
+	height: 134px;
 	user-select: none;
 	-webkit-user-drag: none;
 	object-fit: cover;
 }
 
 .title-wordmark {
-	position: relative;
 	font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
-	font-size: 36px;
+	font-size: 38px;
 	font-weight: 800;
 	letter-spacing: 0.04em;
 	line-height: 1.1;
-	background: linear-gradient(175deg, #f3faf8 0%, #bfece0 50%, #d4adb6 86%, #e8cbd1 100%);
-	-webkit-background-clip: text;
-	background-clip: text;
-	color: transparent;
-	filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.35));
+	color: var(--text-primary);
+	text-shadow: 2px 2px 0 rgba(10, 26, 22, 0.75);
+}
+
+.title-subtitle {
+	font-size: 12.5px;
+	letter-spacing: 0.08em;
+	color: var(--text-secondary);
 }
 
 .title-ornament {
@@ -2057,25 +2057,27 @@ body {
 .title-actions {
 	display: flex;
 	flex-direction: column;
-	align-items: center;
-	gap: 12px;
+	align-items: stretch;
+	gap: 10px;
 	width: 100%;
 }
 
 .title-primary-btn {
+	width: 100%;
+	justify-content: center;
 	background: var(--accent-clay);
 	color: #132d27;
 	border: 1.5px solid #0e241f;
 	border-radius: 2px;
-	padding: 10px 32px;
-	font-size: 15px;
+	padding: 11px 20px;
+	font-size: 14.5px;
 	font-weight: 700;
 	cursor: pointer;
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
 	box-shadow: var(--shadow-hard);
-	transition: background 0.12s ease, transform 0.1s ease;
+	transition: background 0.12s ease, transform 0.08s ease;
 }
 
 .title-primary-btn:hover {
@@ -2083,9 +2085,48 @@ body {
 	transform: translate(-1px, -1px);
 }
 
+.title-primary-btn:active {
+	transform: translate(1px, 1px);
+	box-shadow: none;
+}
+
+.title-sandbox-btn {
+	width: 100%;
+	justify-content: center;
+	background: var(--surface-2);
+	color: var(--text-primary);
+	border: 1.5px solid var(--border-strong);
+	border-radius: 2px;
+	padding: 9px 20px;
+	font-size: 13.5px;
+	font-weight: 600;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	box-shadow: var(--shadow-hard-sm);
+	transition: background 0.12s ease, transform 0.08s ease;
+}
+
+.title-sandbox-btn:hover {
+	background: var(--surface-hover);
+}
+
+.title-sandbox-btn:active {
+	transform: translate(1px, 1px);
+	box-shadow: none;
+}
+
 .title-secondary-row {
 	display: flex;
 	gap: 8px;
+	width: 100%;
+	margin-top: 2px;
+}
+
+.title-secondary-row .icon-btn {
+	flex: 1;
+	justify-content: center;
 }
 
 /* Workshop Overview */

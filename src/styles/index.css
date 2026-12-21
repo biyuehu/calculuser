@@ -3297,9 +3297,11 @@ html.reduced-motion::view-transition-new(*),
 	content: "";
 	position: absolute;
 	inset: 0;
-	background-image: radial-gradient(rgba(110, 210, 220, 0.22) 1px, transparent 1px);
-	background-size: 28px 28px;
-	opacity: 0.45;
+	background-image: linear-gradient(to right, rgba(115, 226, 200, 0.1) 1px, transparent 1px),
+		linear-gradient(to bottom, rgba(115, 226, 200, 0.1) 1px, transparent 1px),
+		linear-gradient(to right, rgba(115, 226, 200, 0.04) 1px, transparent 1px),
+		linear-gradient(to bottom, rgba(115, 226, 200, 0.04) 1px, transparent 1px);
+	background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
 	pointer-events: none;
 }
 
@@ -3413,10 +3415,10 @@ html.reduced-motion::view-transition-new(*),
 	gap: 14px;
 	padding: 18px 24px;
 	border-radius: 2px;
-	background: rgba(46, 94, 83, 0.85);
-	border: 1.5px solid rgba(115, 226, 200, 0.35);
-	box-shadow: 0 20px 56px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.22);
-	backdrop-filter: blur(14px);
+	background: var(--surface-1);
+	border: 1.5px solid var(--border-strong);
+	border-top: 3px solid var(--accent-clay);
+	box-shadow: 6px 6px 0 rgba(10, 26, 22, 0.65);
 }
 
 .intro-breath-enter {
@@ -3515,17 +3517,17 @@ html.reduced-motion::view-transition-new(*),
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	background: rgba(54, 109, 96, 0.92);
-	border: 1.5px solid rgba(115, 226, 200, 0.38);
-	box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+	background: var(--surface-2);
+	border: 1.5px solid var(--border-strong);
+	box-shadow: var(--shadow-hard-sm);
 }
 
 .intro-chip-primary {
-	box-shadow: 0 8px 22px rgba(245, 158, 11, 0.22);
+	border-color: rgba(245, 158, 11, 0.7);
 }
 
 .intro-chip-secondary {
-	box-shadow: 0 8px 22px rgba(2, 132, 199, 0.22);
+	border-color: rgba(2, 132, 199, 0.7);
 }
 
 .intro-crystal-svg {
@@ -3580,8 +3582,8 @@ html.reduced-motion::view-transition-new(*),
 	width: 74px;
 	height: 74px;
 	border-radius: 2px;
-	border-color: rgba(245, 158, 11, 0.55);
-	box-shadow: 0 14px 36px rgba(245, 158, 11, 0.3), inset 0 1px 4px rgba(255, 255, 255, 0.95);
+	border-color: rgba(245, 158, 11, 0.75);
+	box-shadow: 4px 4px 0 rgba(10, 26, 22, 0.65);
 }
 
 .intro-chip-finale .intro-crystal-svg {
@@ -3641,8 +3643,8 @@ html.reduced-motion::view-transition-new(*),
 	font-size: 11px;
 	font-weight: 700;
 	letter-spacing: 0.14em;
-	color: var(--text-muted);
-	box-shadow: 0 4px 12px rgba(28, 26, 23, 0.06);
+	color: var(--text-secondary);
+	box-shadow: var(--shadow-hard-sm);
 }
 
 /* Achievements */
@@ -3659,10 +3661,10 @@ html.reduced-motion::view-transition-new(*),
 	min-width: 260px;
 	max-width: 90vw;
 	border-radius: 2px;
-	background: rgba(46, 94, 83, 0.95);
+	background: var(--surface-1);
 	border: 1.5px solid var(--accent-clay);
-	box-shadow: 0 12px 32px rgba(28, 26, 23, 0.16), 0 2px 6px rgba(28, 26, 23, 0.08);
-	backdrop-filter: blur(12px);
+	border-left: 4px solid var(--accent-clay);
+	box-shadow: var(--shadow-hard);
 	pointer-events: none;
 	animation: achievementToastIn 0.34s var(--ease-overshoot) forwards;
 }
@@ -3714,16 +3716,15 @@ html.reduced-motion::view-transition-new(*),
 	padding: 6px 11px;
 	max-width: 280px;
 	border-radius: 2px;
-	background: rgba(34, 28, 22, 0.94);
-	border: 1px solid rgba(219, 188, 144, 0.35);
-	box-shadow: 0 8px 22px rgba(20, 16, 12, 0.24);
-	color: #faf6ef;
+	background: #16332c;
+	border: 1px solid var(--border-strong);
+	box-shadow: var(--shadow-hard-sm);
+	color: var(--text-primary);
 	font-size: 12px;
 	font-weight: 500;
 	line-height: 1.45;
 	white-space: pre-line;
 	pointer-events: none;
-	backdrop-filter: blur(8px);
 	animation: tooltipFadeIn 0.14s var(--ease-smooth) forwards;
 }
 
@@ -3753,16 +3754,15 @@ html.reduced-motion::view-transition-new(*),
 	padding: 6px 11px;
 	max-width: 280px;
 	border-radius: 2px;
-	background: rgba(34, 28, 22, 0.94);
-	border: 1px solid rgba(219, 188, 144, 0.35);
-	box-shadow: 0 8px 22px rgba(20, 16, 12, 0.24);
-	color: #faf6ef;
+	background: #16332c;
+	border: 1px solid var(--border-strong);
+	box-shadow: var(--shadow-hard-sm);
+	color: var(--text-primary);
 	font-size: 12px;
 	font-weight: 500;
 	line-height: 1.45;
 	white-space: pre-line;
 	pointer-events: none;
-	backdrop-filter: blur(8px);
 	animation: tooltipFadeIn 0.14s var(--ease-smooth) forwards;
 }
 

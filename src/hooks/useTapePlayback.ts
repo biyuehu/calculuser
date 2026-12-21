@@ -95,6 +95,20 @@ export function useTapePlayback(options: UseTapePlaybackOptions): TapePlayback {
 		}
 	};
 
+	const advanceOneStep = (): boolean => {
+		const active = playTerm();
+		if (active === null) return false;
+		const stepped = stepLeftmost(active, options.registry, "", reductionMode());
+		if (stepped === null) return false;
+		playStepEventSound(stepped.event, tapeIndex() + 1);
+		const updatedTape = [...tape().slice(0, tapeIndex() + 1), stepped.next];
+		setTape(updatedTape);
+		setTapeIndex(updatedTape.length - 1);
+		setPlayTerm(stepped.next);
+		if (updatedTape.length - 1 > 200) unlockAchievement("marathon_tape");
+		return true;
+	};
+
 	const startOrStepPlay = (): void => {
 		const order = options.order();
 		if (order.mode === "run") {
@@ -102,8 +116,7 @@ export function useTapePlayback(options: UseTapePlaybackOptions): TapePlayback {
 			if (paths.length > 0) stepRedexAt(paths[0]);
 			return;
 		}
-		const active = playTerm();
-		if (active === null) {
+		if (playTerm() === null) {
 			const executable = options.getExecutableTerm();
 			if (executable === null) return;
 			playMoveSound();
@@ -112,17 +125,7 @@ export function useTapePlayback(options: UseTapePlaybackOptions): TapePlayback {
 			setTapeIndex(0);
 			return;
 		}
-		const stepped = stepLeftmost(active, options.registry, "", reductionMode());
-		if (stepped === null) {
-			stopPlay();
-			return;
-		}
-		playStepEventSound(stepped.event, tapeIndex() + 1);
-		const updatedTape = [...tape().slice(0, tapeIndex() + 1), stepped.next];
-		setTape(updatedTape);
-		setTapeIndex(updatedTape.length - 1);
-		setPlayTerm(stepped.next);
-		if (updatedTape.length - 1 > 200) unlockAchievement("marathon_tape");
+		if (!advanceOneStep()) stopPlay();
 	};
 
 	const fastForwardPlay = (): void => {
@@ -168,7 +171,16 @@ export function useTapePlayback(options: UseTapePlaybackOptions): TapePlayback {
 	};
 
 	const stepForward = (): void => {
-		if (tapeIndex() < tape().length - 1) jumpToTapeIndex(tapeIndex() + 1);
+		if (tapeIndex() < tape().length - 1) {
+			jumpToTapeIndex(tapeIndex() + 1);
+			return;
+		}
+		if (options.order().mode === "run") {
+			const paths = activeRedexes();
+			if (paths.length > 0) stepRedexAt(paths[0]);
+			return;
+		}
+		advanceOneStep();
 	};
 
 	return {

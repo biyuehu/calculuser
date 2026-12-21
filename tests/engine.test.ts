@@ -5,6 +5,7 @@ import {
 	atom,
 	createRegistry,
 	findAllHoles,
+	findAllNodes,
 	findDraftViolation,
 	getDraftAtPath,
 	judgeNormalize,
@@ -118,6 +119,7 @@ describe("Calculuser core engine", () => {
 			arg: { kind: "hole" },
 		};
 		expect(findAllHoles(draft, "")).toEqual(["fb", "a"]);
+		expect(findAllNodes(draft, "")).toEqual(["", "f", "fb", "a"]);
 		expect(getDraftAtPath(draft, "fb")).toEqual({ kind: "hole" });
 		expect(getDraftAtPath(draft, "f")?.kind).toBe("lam");
 		expect(getDraftAtPath(draft, "a")).toEqual({ kind: "hole" });

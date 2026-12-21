@@ -54,7 +54,7 @@ interface WorkbenchSession {
 	readonly showNotice: (message: string) => void;
 	readonly dismantleAtPath: (path: Path) => void;
 	readonly dismantleSelected: () => void;
-	readonly cycleHoleFocus: (direction: "left" | "right") => void;
+	readonly cycleNodeFocus: (direction: "left" | "right") => void;
 	readonly fillLam: () => void;
 	readonly updateLamTypeAtPath: (path: Path, ty?: Ty) => void;
 	readonly jumpToTapeIndex: (targetIndex: number) => void;
@@ -217,7 +217,7 @@ export function useWorkbenchSession(options: WorkbenchSessionOptions): Workbench
 		showNotice: draftBench.showNotice,
 		dismantleAtPath: draftBench.dismantleAtPath,
 		dismantleSelected: draftBench.dismantleSelected,
-		cycleHoleFocus: draftBench.cycleHoleFocus,
+		cycleNodeFocus: draftBench.cycleNodeFocus,
 		fillLam: draftBench.fillLam,
 		updateLamTypeAtPath: draftBench.updateLamTypeAtPath,
 		jumpToTapeIndex: tapePlay.jumpToTapeIndex,

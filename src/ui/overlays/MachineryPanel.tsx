@@ -346,7 +346,7 @@ export function MachineryPanel(props: MachineryPanelProps): JSX.Element {
 								</div>
 							</div>
 							<div class="shortcut-row">
-								<span>左右循环切换聚焦的空槽</span>
+								<span>左右循环切换选中的空槽 / 模块</span>
 								<div class="shortcut-key-badge">
 									<span class="key-cap">A</span>
 									<span class="key-cap">D</span>

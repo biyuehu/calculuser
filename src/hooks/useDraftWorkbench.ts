@@ -7,7 +7,7 @@ import {
 	type Path,
 	type Ty,
 	countDraftSize,
-	findAllHoles,
+	findAllNodes,
 	findFirstHole,
 	getDraftAtPath,
 	getScopeAt,
@@ -62,7 +62,7 @@ interface DraftWorkbench {
 	readonly showNotice: (message: string) => void;
 	readonly dismantleAtPath: (path: Path) => void;
 	readonly dismantleSelected: () => void;
-	readonly cycleHoleFocus: (direction: "left" | "right") => void;
+	readonly cycleNodeFocus: (direction: "left" | "right") => void;
 	readonly fillLam: () => void;
 	readonly updateLamTypeAtPath: (path: Path, ty?: Ty) => void;
 	readonly selectHole: (path: Path) => void;
@@ -164,20 +164,20 @@ export function useDraftWorkbench(options: UseDraftWorkbenchOptions): DraftWorkb
 		setSelectedPath(path);
 	};
 
-	const cycleHoleFocus = (direction: "left" | "right"): void => {
-		const holes = findAllHoles(draft(), "");
-		if (holes.length === 0) return;
+	const cycleNodeFocus = (direction: "left" | "right"): void => {
+		const nodes = findAllNodes(draft(), "");
+		if (nodes.length === 0) return;
 		const current = selectedPath();
-		const currentIndex = current !== null ? holes.indexOf(current) : -1;
+		const currentIndex = current !== null ? nodes.indexOf(current) : -1;
 		const nextIndex =
 			direction === "right"
 				? currentIndex < 0
 					? 0
-					: (currentIndex + 1) % holes.length
+					: (currentIndex + 1) % nodes.length
 				: currentIndex <= 0
-					? holes.length - 1
+					? nodes.length - 1
 					: currentIndex - 1;
-		selectHole(holes[nextIndex]);
+		selectHole(nodes[nextIndex]);
 	};
 
 	const dismantleSelected = (): void => {
@@ -238,7 +238,7 @@ export function useDraftWorkbench(options: UseDraftWorkbenchOptions): DraftWorkb
 		showNotice,
 		dismantleAtPath,
 		dismantleSelected,
-		cycleHoleFocus,
+		cycleNodeFocus,
 		fillLam,
 		updateLamTypeAtPath,
 		selectHole,

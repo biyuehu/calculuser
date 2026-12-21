@@ -24,6 +24,13 @@ export function findAllHoles(draft: DraftTerm, path: Path): readonly Path[] {
 	return [];
 }
 
+export function findAllNodes(draft: DraftTerm, path: Path): readonly Path[] {
+	if (draft.kind === "lam") return [path, ...findAllNodes(draft.body, `${path}b`)];
+	if (draft.kind === "app")
+		return [path, ...findAllNodes(draft.fn, `${path}f`), ...findAllNodes(draft.arg, `${path}a`)];
+	return [path];
+}
+
 export function getDraftAtPath(draft: DraftTerm, path: Path): DraftTerm | null {
 	if (path.length === 0) return draft;
 	const segment = path[0];

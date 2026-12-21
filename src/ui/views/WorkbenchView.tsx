@@ -342,8 +342,8 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 			{ key: "r", handle: session.clearBench },
 			{ key: "ArrowLeft", handle: session.stepBackward },
 			{ key: "ArrowRight", handle: session.stepForward },
-			{ key: "a", handle: () => session.cycleHoleFocus("left") },
-			{ key: "d", handle: () => session.cycleHoleFocus("right") },
+			{ key: "a", handle: () => session.cycleNodeFocus("left") },
+			{ key: "d", handle: () => session.cycleNodeFocus("right") },
 			{ key: ["Delete", "Backspace"], handle: session.dismantleSelected },
 			{
 				key: "Enter",

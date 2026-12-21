@@ -85,7 +85,16 @@ export function ExpressionModal(props: ExpressionModalProps): JSX.Element {
 					class="modal-card"
 					style={{ width: "520px" }}
 					onClick={(event) => event.stopPropagation()}
-					onKeyDown={(event) => event.stopPropagation()}
+					onKeyDown={(event) => {
+						event.stopPropagation();
+						if (event.key === "Escape") {
+							event.preventDefault();
+							props.onClose();
+						} else if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && props.editable) {
+							event.preventDefault();
+							handleApplyWhole();
+						}
+					}}
 				>
 					<header style={{ display: "flex", "justify-content": "space-between", "align-items": "center" }}>
 						<h3 style={{ margin: "0", "font-size": "15px", "font-weight": "700" }}>λ 表达式导入 / 导出</h3>
@@ -130,7 +139,7 @@ export function ExpressionModal(props: ExpressionModalProps): JSX.Element {
 							}}
 						/>
 
-						<div style={{ "min-height": "18px", "font-size": "12px", color: "var(--accent-ember)" }}>
+						<div style={{ "min-height": "18px", "font-size": "12px", color: "var(--accent-danger)" }}>
 							<Show when={errorMsg()}>{(msg) => <span>{msg()}</span>}</Show>
 						</div>
 					</div>
@@ -149,7 +158,7 @@ export function ExpressionModal(props: ExpressionModalProps): JSX.Element {
 								</button>
 							</Show>
 							<Show when={props.editable}>
-								<button type="button" class="icon-btn active" onClick={handleApplyWhole}>
+								<button type="button" class="icon-btn active" onClick={handleApplyWhole} title="Ctrl+Enter">
 									覆盖工作台
 								</button>
 							</Show>

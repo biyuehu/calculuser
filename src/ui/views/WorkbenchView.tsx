@@ -15,7 +15,7 @@ import {
 	getDraftAtPath,
 	inferDraftType,
 	inlineCustomGadgets,
-	parseLambda,
+	parseDraft,
 	printDraft,
 	registerGadget,
 	termToDraft,
@@ -151,7 +151,7 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 		}
 		if (clipText.length > 0) {
 			try {
-				applyPastedDraft(termToDraft(parseLambda(clipText)));
+				applyPastedDraft(parseDraft(clipText, session.currentScope()));
 			} catch (err) {
 				playFailSound();
 				session.showNotice(err instanceof Error ? `粘贴解析失败：${err.message}` : "粘贴的表达式无法解析");
@@ -282,7 +282,7 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 				else playFailSound();
 			}),
 			{
-				predicate: (event) => /^[0-9]$/.test(event.key),
+				predicate: (event) => !event.ctrlKey && !event.metaKey && !event.altKey && /^[0-9]$/.test(event.key),
 				handle: (event) => {
 					if (
 						(props.order.mode === "build" || props.order.mode === "typebuild" || props.order.mode === "sandbox") &&
@@ -643,12 +643,8 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 						currentIndex={session.tapeIndex()}
 						totalSteps={session.tape().length - 1}
 						onJumpToStep={session.jumpToTapeIndex}
-						onStepBack={() => session.jumpToTapeIndex(session.tapeIndex() - 1)}
-						onStepForward={() =>
-							props.order.mode === "build" || props.order.mode === "sandbox"
-								? session.startOrStepPlay()
-								: session.jumpToTapeIndex(session.tapeIndex() + 1)
-						}
+						onStepBack={session.stepBackward}
+						onStepForward={session.stepForward}
 						onRewind={() => session.jumpToTapeIndex(0)}
 					/>
 				</Show>
@@ -696,6 +692,7 @@ export function WorkbenchView(props: WorkbenchViewProps): JSX.Element {
 								editable={canEditDraft()}
 								hasSelectedTarget={selPath !== null}
 								selectedIsHole={selNode !== null && selNode.kind === "hole"}
+								selectedEnv={session.currentScope()}
 								knownIds={new Set(props.registry.keys())}
 								allowedIds={session.shelfUnlockedIds()}
 								allowLam={allowLam()}

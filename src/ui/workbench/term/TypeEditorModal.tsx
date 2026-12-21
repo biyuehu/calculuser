@@ -1,7 +1,7 @@
 import { For, type JSX, createSignal } from "solid-js";
 import { Portal } from "solid-js/web";
 import { type Ty, any, arrow, formatTy } from "../../../engine";
-import { useKeyScope } from "../../../utils/keybus";
+import { shortcutBinding, useKeyScope } from "../../../utils/keybus";
 
 interface TypeEditorModalProps {
 	readonly currentTy: Ty;
@@ -40,7 +40,7 @@ export function TypeEditorModal(props: TypeEditorModalProps): JSX.Element {
 	useKeyScope({
 		id: "type-editor-modal",
 		level: "modal",
-		bindings: [{ key: "Escape", handle: props.onClose }],
+		bindings: [shortcutBinding("escapeClose", props.onClose)],
 	});
 
 	const currentSlotTy = (): Ty => getTyAtPath(rootTy(), selectedPath());

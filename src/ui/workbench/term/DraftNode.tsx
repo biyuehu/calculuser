@@ -38,6 +38,7 @@ export function DraftNode(props: DraftNodeProps): JSX.Element {
 							<button
 								type="button"
 								class={`slot-hole ${props.path === props.selectedPath ? "selected" : ""}`}
+								onPointerDown={(event) => event.stopPropagation()}
 								onClick={() => props.onSelectHole(props.path)}
 								aria-label="Empty slot"
 							>
@@ -102,6 +103,7 @@ export function DraftNode(props: DraftNodeProps): JSX.Element {
 										<button
 											type="button"
 											class="lam-type-badge"
+											onPointerDown={(event) => event.stopPropagation()}
 											onClick={(event) => {
 												event.stopPropagation();
 												props.onEditType?.(props.path, node.ty ?? any);

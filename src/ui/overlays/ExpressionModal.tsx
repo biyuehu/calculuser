@@ -1,6 +1,6 @@
 import { type JSX, Show, createSignal, onMount } from "solid-js";
 import { Portal } from "solid-js/web";
-import { type DraftTerm, findDraftViolation, parseLambda, termToDraft } from "../../engine";
+import { type DraftTerm, type VarName, findDraftViolation, parseDraft } from "../../engine";
 import { shortcutBinding, shortcutKeyLabel, useKeyScope } from "../../utils/keybus";
 
 interface ExpressionModalProps {
@@ -8,6 +8,7 @@ interface ExpressionModalProps {
 	readonly editable: boolean;
 	readonly hasSelectedTarget: boolean;
 	readonly selectedIsHole: boolean;
+	readonly selectedEnv: readonly VarName[];
 	readonly knownIds: ReadonlySet<string>;
 	readonly allowedIds: readonly string[];
 	readonly allowLam: boolean;
@@ -26,14 +27,14 @@ export function ExpressionModal(props: ExpressionModalProps): JSX.Element {
 		if (textareaRef !== void 0) textareaRef.focus();
 	});
 
-	const parseAndValidate = (): DraftTerm | null => {
+	const parseAndValidate = (env: readonly VarName[]): DraftTerm | null => {
 		const trimmed = text().trim();
 		if (trimmed.length === 0) {
 			setErrorMsg("表达式不能为空");
 			return null;
 		}
 		try {
-			const parsed = termToDraft(parseLambda(trimmed));
+			const parsed = parseDraft(trimmed, env);
 			const violation = findDraftViolation(parsed, props.knownIds, props.allowedIds, props.allowLam);
 			if (violation !== null) {
 				setErrorMsg(violation);
@@ -59,12 +60,12 @@ export function ExpressionModal(props: ExpressionModalProps): JSX.Element {
 	};
 
 	const handleApplyWhole = (): void => {
-		const parsed = parseAndValidate();
+		const parsed = parseAndValidate([]);
 		if (parsed !== null) props.onApplyWhole(parsed);
 	};
 
 	const handleApplySelected = (): void => {
-		const parsed = parseAndValidate();
+		const parsed = parseAndValidate(props.selectedEnv);
 		if (parsed !== null) props.onApplyToSelected(parsed);
 	};
 
@@ -97,7 +98,7 @@ export function ExpressionModal(props: ExpressionModalProps): JSX.Element {
 
 					<div style={{ display: "flex", "flex-direction": "column", gap: "8px" }}>
 						<span style={{ "font-size": "12px", color: "var(--text-muted)" }}>
-							语法示例：λx.λy. x 或 @S @K @K（输入 \ 自动转为 λ，部件以 @ 开头）
+							输入 \ 自动转为 λ，部件以 @ 开头，空槽为 ?
 						</span>
 
 						<textarea

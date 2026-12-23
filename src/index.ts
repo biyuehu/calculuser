@@ -48,6 +48,8 @@ if (typeof window !== "undefined" && !isDesktop()) {
 	(window as Window & { ARIMURA_ROMI_SUKI_DESU?: () => void }).ARIMURA_ROMI_SUKI_DESU = (): void => {
 		clearSave();
 		saveWorkshop(new Map(LEVELS.map((level) => [level.id, 3])));
+		saveAchievement("all_orders_cleared");
+		saveAchievement("full_compendium");
 		markIntroSeen();
 		window.location.reload();
 	};

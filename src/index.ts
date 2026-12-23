@@ -3,7 +3,7 @@ import "./styles/index.css";
 import { version } from "../package.json";
 import { ACHIEVEMENTS, BGM_TRACKS, LEVELS, LEVEL_SOLUTIONS, parseSolutionTerm, unlockAchievement } from "./content";
 import { termToDraft } from "./engine";
-import { markIntroSeen, saveAchievement, saveLevelDraft, saveUnlockedMusic, saveWorkshop } from "./storage";
+import { clearSave, markIntroSeen, saveAchievement, saveLevelDraft, saveUnlockedMusic, saveWorkshop } from "./storage";
 import { Root } from "./ui/Root";
 import { isDesktop, setupDesktopGuard } from "./utils/desktopGuard";
 
@@ -42,6 +42,12 @@ if (typeof window !== "undefined" && !isDesktop()) {
 		saveLevelDraft("tb_uninhabited", { kind: "hole" });
 		for (const item of ACHIEVEMENTS) saveAchievement(item.id);
 		for (const track of BGM_TRACKS) saveUnlockedMusic(track.id);
+		markIntroSeen();
+		window.location.reload();
+	};
+	(window as Window & { ARIMURA_ROMI_SUKI_DESU?: () => void }).ARIMURA_ROMI_SUKI_DESU = (): void => {
+		clearSave();
+		saveWorkshop(new Map(LEVELS.map((level) => [level.id, 3])));
 		markIntroSeen();
 		window.location.reload();
 	};
